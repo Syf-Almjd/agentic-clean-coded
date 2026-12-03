@@ -12,3 +12,4 @@ This file merges with `merge=union`, so parallel PRs don't conflict. Append only
 - 2026-12-03 [ci] Turbo hides env vars from tasks, so Postgres tests silently skipped in CI → list them in `passThroughEnv` (seen: 1)
 - 2026-12-03 [docker] `pnpm deploy --legacy` symlinks workspace packages to the source tree, breaking images → `injectWorkspacePackages: true` and plain `deploy` (seen: 1)
 - 2026-12-03 [ci] `docker compose up --wait` hung for an hour on a crash-looping container → always set `--wait-timeout` and job `timeout-minutes` (seen: 1)
+- 2026-12-03 [scripts] Editing a long-running bash script corrupted the copy already running (bash reads lazily) → wrap the body in `main() { ... }; main "$@"` (seen: 1)
