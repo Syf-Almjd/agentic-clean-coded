@@ -19,8 +19,11 @@ export function buildApp({ routes, legacy, webOrigin, fetch: f = fetch }: Upstre
     const upstream = routes[prefix] ? `${routes[prefix]}/${rest.join("/")}` : legacy ? `${legacy}${req.url}` : null;
     if (!upstream) return reply.status(404).send({ error: { code: "not_found", message: `No route for ${req.url}`, requestId: String(req.id) } });
 
-    const headers: Record<string, string> = { "x-request-id": String(req.id) };
+    const headers: Record<string, string> = {};
     for (const [k, v] of Object.entries(req.headers)) if (!HOP.has(k) && typeof v === "string") headers[k] = v;
+    headers["x-request-id"] = String(req.id);
+    // Upstreams rate-limit by client. Overwrite, never append: a client must not be able to choose its own IP.
+    headers["x-forwarded-for"] = req.ip;
     try {
       const res = await f(upstream, {
         method: req.method,

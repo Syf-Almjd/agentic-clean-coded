@@ -5,7 +5,7 @@ import { createService, HttpError } from "./server.js";
 describe("createService", () => {
   const app = createService({ name: "t" });
   app.get("/boom", async () => { throw new HttpError(409, "conflict", "taken"); });
-  app.post("/zod", async (req) => z.object({ a: z.number() }).parse(req.body));
+  app.post("/zod", async (req) => { z.object({ a: z.number() }).parse(req.body); return { ok: true }; });
 
   it("echoes an incoming request id", async () => {
     const r = await app.inject({ url: "/health", headers: { "x-request-id": "abc" } });
@@ -35,5 +35,11 @@ describe("createService", () => {
     expect(requestLines.length).toBeGreaterThanOrEqual(3); // incoming, our line, completed
     expect(requestLines.every((l) => l.requestId === "trace-42" && l.service === "svc")).toBe(true);
     expect(lines.some((l) => l.msg === "doing work" && l.requestId === "trace-42")).toBe(true);
+  });
+
+  it("keeps the status of framework 4xx errors instead of turning them into 500", async () => {
+    const r = await app.inject({ method: "POST", url: "/zod", payload: "x".repeat(2_000_000), headers: { "content-type": "application/json" } });
+    expect(r.statusCode).toBe(413);
+    expect(r.json().error.code).toBe("fst_err_ctp_body_too_large");
   });
 });
