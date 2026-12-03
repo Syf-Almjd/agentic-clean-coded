@@ -9,7 +9,7 @@ test.describe("registration", () => {
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password").fill("long-enough-pw");
     await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page.getByRole("status")).toContainText(`Welcome, Dana`);
+    await expect(page.getByRole("main").getByRole("status")).toContainText(`Welcome, Dana`);
     expect((await waitForEmail(email)).Subject).toBe("Welcome, Dana");
   });
 
@@ -21,7 +21,7 @@ test.describe("registration", () => {
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password").fill("long-enough-pw");
     await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page.getByRole("alert")).toContainText("already registered");
+    await expect(page.getByRole("main").getByRole("alert")).toContainText("already registered");
   });
 
   test("blocks a short password before calling the API", async ({ page }) => {
@@ -32,7 +32,7 @@ test.describe("registration", () => {
     await page.getByLabel("Email").fill(uniqueEmail());
     await page.getByLabel("Password").fill("short");
     await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
     expect(called).toBe(false);
   });
 });

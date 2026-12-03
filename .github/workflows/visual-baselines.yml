@@ -1,0 +1,17 @@
+# Run by hand after an intended UI change. Produces Linux screenshot baselines as an artifact:
+#   gh workflow run visual-baselines && gh run download -n visual-baselines -D tests/e2e
+name: visual-baselines
+on: { workflow_dispatch: {} }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile && pnpm --filter e2e exec playwright install --with-deps chromium
+      - run: docker compose -f infra/docker/compose.yml up -d --build --wait
+      - run: pnpm --filter e2e exec playwright test --grep "looks right" --update-snapshots
+      - uses: actions/upload-artifact@v4
+        with: { name: visual-baselines, path: "tests/e2e/*-snapshots/" }

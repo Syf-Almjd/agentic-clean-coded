@@ -25,7 +25,7 @@ make dev        # postgres, mailpit, jaeger, all services, web
 | Mutation | Stryker per service | `make mutation` | nightly; score ≥ 60% |
 | Chaos | `scripts/chaos.sh` | `make chaos` | nightly |
 
-Update visual snapshots only on purpose: `pnpm --filter e2e test -- --update-snapshots`.
+Visual baselines are Linux screenshots made in CI. After an intended UI change: `gh workflow run visual-baselines`, then `gh run download -n visual-baselines -D tests/e2e` and commit them.
 
 ## Debugging
 1. Every response has an `x-request-id` header. Search logs for it: `make logs id=<id>`.
