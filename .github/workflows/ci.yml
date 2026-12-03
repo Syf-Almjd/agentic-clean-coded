@@ -52,7 +52,8 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile && pnpm --filter e2e exec playwright install --with-deps chromium
-      - run: docker compose -f infra/docker/compose.yml up -d --build --wait
+      - name: Start the stack (prints all logs if anything fails to start)
+        run: docker compose -f infra/docker/compose.yml up -d --build --wait || (docker compose -f infra/docker/compose.yml ps -a; docker compose -f infra/docker/compose.yml logs --no-color; exit 1)
       - run: pnpm --filter e2e test
       - run: scripts/chaos.sh
       - if: failure()
