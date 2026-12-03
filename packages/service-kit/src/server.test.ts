@@ -25,4 +25,15 @@ describe("createService", () => {
     expect(r.statusCode).toBe(400);
     expect(r.json().error.code).toBe("invalid_request");
   });
+
+  it("tags every request log line with the service and the request id", async () => {
+    const lines: Record<string, unknown>[] = [];
+    const logged = createService({ name: "svc", logStream: { write: (l) => lines.push(JSON.parse(l)) } });
+    logged.get("/work", async (req) => { req.log.info("doing work"); return {}; });
+    await logged.inject({ url: "/work", headers: { "x-request-id": "trace-42" } });
+    const requestLines = lines.filter((l) => l.requestId !== undefined);
+    expect(requestLines.length).toBeGreaterThanOrEqual(3); // incoming, our line, completed
+    expect(requestLines.every((l) => l.requestId === "trace-42" && l.service === "svc")).toBe(true);
+    expect(lines.some((l) => l.msg === "doing work" && l.requestId === "trace-42")).toBe(true);
+  });
 });

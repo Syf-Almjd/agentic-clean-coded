@@ -7,8 +7,9 @@ permissions: { contents: write, pull-requests: write }
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - id: check   # only projects created from the template have answers to update from
         run: echo "ok=$([ -f .copier-answers.yml ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
@@ -17,5 +18,5 @@ jobs:
       - if: steps.check.outputs.ok == 'true'
         run: copier update --defaults --conflict inline
       - if: steps.check.outputs.ok == 'true'
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with: { branch: template-sync, title: "Template sync", labels: "1-two-way", body: "Pulls the latest template changes. Resolve any inline conflicts before merging." }

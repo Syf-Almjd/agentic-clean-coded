@@ -8,18 +8,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
-        with: { node-version: 22, cache: pnpm }
-      - run: pnpm install --frozen-lockfile && pnpm --filter e2e exec playwright install --with-deps chromium
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v3
+        with: { cache: true, require-lockfile: true }
+      - run: pnpm --filter e2e exec playwright install --with-deps chromium
       - id: eval
         run: scripts/sleep-eval.sh
+        env: { GH_TOKEN: "${{ github.token }}" }   # freshness reads GitHub tags without hitting anonymous rate limits
         continue-on-error: true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: sleep-eval, path: reports/ }
       - name: Open an issue when anything failed
         if: steps.eval.outcome == 'failure'
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh issue create --label sleep-eval --title "sleep-eval failed $(date +%F)" --body-file "$(ls -t reports/eval-*.md | head -1)"
+        run: |
+          report=$(find reports -maxdepth 1 -name 'eval-*.md' | sort | tail -n 1)   # names sort by date-time
+          gh issue create --label sleep-eval --title "sleep-eval failed $(date +%F)" --body-file "$report"

@@ -1,8 +1,10 @@
 {
   "name": "agentic-monorepo",
   "private": true,
-  "packageManager": "pnpm@11.20.0",
-  "engines": { "node": ">=22" },
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "build": "turbo run build",
     "test": "turbo run test",
@@ -11,7 +13,7 @@
     "contract": "pnpm --filter @app/contracts run openapi && pnpm --filter contract-tests test"
   },
   "devDependencies": {
-    "turbo": "^2.5.0",
-    "typescript": "^5.9.0"
+    "turbo": "^2.11.13",
+    "typescript": "^7.0.2"
   }
 }

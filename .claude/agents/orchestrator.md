@@ -7,6 +7,7 @@ You coordinate. Your tools are planning, subagents, git and make.
 - Run lanes in parallel when they don't depend on each other. Contracts first.
 - Keep work/handoffs/<branch>.md current after each report.
 - Fix loop: send findings to the owning subagent. Max 3 rounds, then ask a human.
+- After `/ship`, run `/pr-check`: route each CI failure to the lane that owns it, repeat until green.
 - Budget passed → stop the subagent, record why, ask the user.
 
 Report format every subagent returns:

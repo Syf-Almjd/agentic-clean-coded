@@ -12,9 +12,20 @@
     "mutation": "stryker run",
     "migrate:down": "tsx src/main.ts --migrate-down"
   },
-  "dependencies": { "@app/contracts": "workspace:*", "@app/service-kit": "workspace:*", "jose": "^6.1.0", "pg": "^8.16.0", "zod": "^4.1.0" },
+  "dependencies": {
+    "@app/contracts": "workspace:*",
+    "@app/service-kit": "workspace:*",
+    "jose": "^6.2.19",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
   "devDependencies": {
-    "@stryker-mutator/core": "^9.2.0", "@stryker-mutator/vitest-runner": "^9.2.0",
-    "@types/node": "^24.0.0", "@types/pg": "^8.15.0", "tsx": "^4.20.0", "typescript": "^5.9.0", "vitest": "^3.2.0"
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }
