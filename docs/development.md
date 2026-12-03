@@ -2,7 +2,7 @@
 
 ## Setup
 ```
-make doctor     # node 22+, pnpm, docker, dart/flutter, terraform, helm
+make doctor     # node 24+ (26 LTS pinned in .node-version), pnpm, docker, dart/flutter, terraform, helm
 cp .env.example .env
 pnpm install
 make dev        # postgres, mailpit, jaeger, all services, web
@@ -31,6 +31,11 @@ Visual baselines are Linux screenshots made in CI. After an intended UI change: 
 1. Every response has an `x-request-id` header. Search logs for it: `make logs id=<id>`.
 2. Open Jaeger and search the same ID to see the call across services.
 3. `make doctor` for environment problems.
+
+## CI
+- Every PR runs: workflow lint (actionlint), build, typecheck, unit, Postgres integration, contract, architecture, docs, hooks, then the Docker stack with Playwright and chaos.
+- `make pr-watch` waits for your PR's checks and prints failing logs. Fix at the root and push again.
+- Versions: Node from `.node-version`, pnpm from `packageManager`. Both are read by CI (`pnpm/setup`) and Docker.
 
 ## Adding things
 - New service: `make new-service name=billing`, then add it to `ownership.yml` and `infra/docker/compose.yml`.
