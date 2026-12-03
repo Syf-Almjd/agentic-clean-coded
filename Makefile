@@ -10,9 +10,9 @@ doctor:          ## check tools, daemon, ports, env
 install:         ## install dependencies and Playwright browser
 	pnpm install && pnpm --filter e2e exec playwright install chromium
 dev:             ## full stack locally: postgres, mailpit, jaeger, services, web
-	$(DC) up -d --build --wait && echo "web :3000  api :8080  mail :8025  traces :16686"
+	$(DC) up -d --build --wait --wait-timeout 180 && echo "web :3000  api :8080  mail :8025  traces :16686"
 dev-legacy:      ## stack plus the old app from slop/ behind the gateway
-	LEGACY_URL=http://legacy:9000 $(DC) --profile legacy up -d --build --wait
+	LEGACY_URL=http://legacy:9000 $(DC) --profile legacy up -d --build --wait --wait-timeout 180
 down:            ## stop the stack (keeps data)
 	$(DC) --profile legacy down
 logs:            ## all logs for one request: make logs id=<request-id>

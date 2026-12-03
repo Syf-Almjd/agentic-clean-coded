@@ -14,6 +14,7 @@ jobs:
       - run: pnpm --filter e2e exec playwright install --with-deps chromium
       - id: eval
         run: scripts/sleep-eval.sh
+        env: { GH_TOKEN: "${{ github.token }}" }   # freshness reads GitHub tags without hitting anonymous rate limits
         continue-on-error: true
       - uses: actions/upload-artifact@v7
         if: always()

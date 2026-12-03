@@ -5,7 +5,7 @@ ENV CI=true
 WORKDIR /repo
 COPY . .
 # pnpm version comes from package.json "packageManager", the single source of truth
-RUN npm i -g "$(node -p "require('./package.json').packageManager")"
+RUN npm i -g "$(node -p "require('./package.json').packageManager.split('+')[0]")"
 RUN pnpm install --frozen-lockfile \
  && pnpm turbo run build --filter "@app/${SERVICE}..." \
  && pnpm --filter "@app/${SERVICE}" deploy --prod /out

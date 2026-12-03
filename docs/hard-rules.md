@@ -18,6 +18,6 @@ Breaking one of these fails review. Hooks and CI enforce the ones marked ⚙.
 14. ⚙ Follow the layers in `docs/architecture.md`: services use clean architecture, web uses routes → features → lib, mobile uses MVVM. `make arch-check` must pass.
 15. Keep it simple (`docs/architecture.md` § Keep it simple). The simplest change that meets the spec wins review. Clever code fails it.
 16. **Use current versions, checked live.** Before choosing or upgrading a language, framework, library, action, image or tool, read its latest version and release notes from the source: registry, GitHub releases, official docs. Never rely on memory. `make freshness` shows drift. Pin exact majors.
-17. ⚙ **A PR is done only when it is reviewed and every CI check is green** (`/pr-check`). Fix failures at the root on the same branch. Never skip, disable or weaken a check, test or hook to get green.
+17. **A PR is done only when it is reviewed and every CI check is green** (`/pr-check`). Fix failures at the root on the same branch. Never skip, disable or weaken a check, test or hook to get green.
 18. Every CI job has `timeout-minutes`. Waits on services have their own timeout. Nothing in CI may hang.
 19. Update docs in the same PR as the code (see AGENTS.md §5).

@@ -6,15 +6,25 @@ export class HttpError extends Error {
   constructor(public status: number, public code: string, message: string) { super(message); }
 }
 
-export type ServiceOptions = { name: string; logLevel?: string; ready?: () => Promise<boolean> };
+export type ServiceOptions = {
+  name: string;
+  logLevel?: string;
+  ready?: () => Promise<boolean>;
+  /** Where JSON log lines go. Defaults to stdout. Tests pass a collector. */
+  logStream?: { write(line: string): void };
+};
 
 /**
  * Every service starts here: JSON logs tagged with service + request ID,
  * x-request-id in and out, Zod errors as 400, one error shape, /health and /ready.
  */
-export function createService({ name, logLevel = process.env.LOG_LEVEL ?? "info", ready }: ServiceOptions): FastifyInstance {
+export function createService({ name, logLevel = process.env.LOG_LEVEL ?? "info", ready, logStream }: ServiceOptions): FastifyInstance {
   const app = Fastify({
-    logger: { level: process.env.NODE_ENV === "test" ? "silent" : logLevel, base: { service: name } },
+    logger: {
+      level: process.env.NODE_ENV === "test" && !logStream ? "silent" : logLevel,
+      base: { service: name },
+      ...(logStream && { stream: logStream }),
+    },
     genReqId: (req) => (req.headers["x-request-id"] as string | undefined) ?? randomUUID(),
     logController: new LogController({ requestIdLogLabel: "requestId" }),
   });
