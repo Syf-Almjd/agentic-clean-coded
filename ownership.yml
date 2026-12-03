@@ -12,4 +12,5 @@ lanes:
   infra:        [infra/, scripts/, Makefile]
   platform:     [packages/service-kit/, packages/config/]
   docs:         [docs/, AGENTS.md]
+  research:     [research/, docs/decisions/]
   legacy:       [slop/, tests/legacy/, infra/docker/compose.yml, services/gateway/src/routes.ts]

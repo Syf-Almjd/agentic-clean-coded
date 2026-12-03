@@ -2,6 +2,7 @@
 
 Status: draft | planned | approved | building | shipped
 Owner: <person>   PR type (expected): <label>
+Track: build | research+build   Research: research/NNN-*/ (if any)
 
 ## Goal
 One or two sentences.
@@ -12,6 +13,10 @@ One or two sentences.
 ## Acceptance criteria
 Testable statements. The evaluator writes Playwright tests from these before reading any code.
 - [ ] ...
+
+## Stack (confirmed by the user, see docs/stack-guide.md)
+| Layer | Choice | Default? |
+|---|---|---|
 
 ## Out of scope
 -

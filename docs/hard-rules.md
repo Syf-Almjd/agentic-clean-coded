@@ -13,4 +13,6 @@ Breaking one of these fails review. Hooks and CI enforce the ones marked ⚙.
 9. ⚙ Every PR has exactly one type label from `docs/pr-types.md`, and CI checks it is high enough.
 10. The orchestrator does not write feature code. It plans, delegates, reviews and merges.
 11. Stop and ask a human when: the spec is unclear, a fix loop hits 3 rounds, or a task exceeds its budget.
-12. Update docs in the same PR as the code (see AGENTS.md §5).
+12. Code in `research/*/spikes/` is throwaway. Never import it. Port what you need through a normal task.
+13. Never change the confirmed stack without the user. Record each stack choice in `docs/decisions/`.
+14. Update docs in the same PR as the code (see AGENTS.md §5).

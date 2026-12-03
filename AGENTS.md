@@ -12,6 +12,7 @@ Every agent (Claude, Codex, Cursor, any model) reads this first. Keep it under 1
 | Step | Command | Who | Output |
 |---|---|---|---|
 | Interview | `/start` | main agent + user | `docs/specs/NNN-*.md` |
+| Research | `/research` | researcher subagents | `research/NNN-*/findings.md`, user's decision in `docs/decisions/` (only for research+build track) |
 | Plan | `/plan` | orchestrator | task list in the spec, user confirms |
 | Claim | `/claim` | orchestrator | `work/claims/<task>.md` per task |
 | Build | `/build` | implementer + test-writer subagents | code + tests, reports to orchestrator |
@@ -32,7 +33,8 @@ The main agent **orchestrates and does not write feature code**. It delegates to
 | `packages/service-kit` | Shared server bootstrap: logs, request IDs, tracing, health | — |
 | `infra/` | docker, k8s (Helm), terraform (AWS) | `docs/deploying.md` |
 | `tests/e2e`, `tests/contract` | Playwright and contract tests | `docs/development.md` |
-| `docs/` | rules, lessons, how-tos, specs, decisions | — |
+| `docs/` | rules, lessons, how-tos, specs, decisions, stack guide | — |
+| `research/` | findings and throwaway spikes for open questions | `research/README.md` |
 | `work/` | live coordination: claims and handoffs | `docs/collaboration.md` |
 | `slop/` | existing code being adopted. Drop it in, run `/unslop` | `docs/adopting-existing-code.md` |
 | `ownership.yml` | which paths each lane may edit | — |

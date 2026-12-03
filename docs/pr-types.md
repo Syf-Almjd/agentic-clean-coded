@@ -13,7 +13,7 @@ Every PR has exactly one label. CI (`scripts/pr-type-detect.sh`) reads the diff 
 ## What CI detects
 | Signal in diff | Minimum label |
 |---|---|
-| only `*.md`, `*.test.ts`, `*.spec.ts`, `*.css` | `0-trivial` |
+| only `*.md`, `*.test.ts`, `*.spec.ts`, `*.css`, `research/` | `0-trivial` |
 | any other code | `1-two-way` |
 | `migrations/`, `packages/contracts/`, `apps/mobile/` | `2-coordinated` |
 | `sendMail`, `payments.charge`, `publish(` in non-test code | `3-one-way` |
