@@ -1,0 +1,61 @@
+name: ci
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push: { branches: [main] }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: app }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U app" --health-interval 2s --health-retries 30
+    env: { DATABASE_URL: "postgres://app:app@localhost:5432/app" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run build typecheck
+      - run: pnpm turbo run test --filter './packages/*' --filter './services/*'
+      - run: pnpm run contract
+      - run: pnpm --filter legacy-tests test
+      - run: git diff --exit-code packages/contracts/openapi.json || (echo "openapi.json is stale. Run make contract." && exit 1)
+      - run: node --test .claude/hooks/
+      - run: scripts/docs-check.sh
+
+  pr-type:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - name: Exactly one type label, high enough for the diff
+        env: { LABELS: "${{ join(github.event.pull_request.labels.*.name, ' ') }}" }
+        run: |
+          types=$(tr ' ' '\n' <<< "$LABELS" | grep -E '^[0-4]-' || true)
+          [ "$(grep -c . <<< "$types")" = 1 ] || { echo "Add exactly one label from docs/pr-types.md (found: '${types}')"; exit 1; }
+          scripts/pr-type-detect.sh "origin/${{ github.base_ref }}" --check "$types"
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: checks
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile && pnpm --filter e2e exec playwright install --with-deps chromium
+      - run: docker compose -f infra/docker/compose.yml up -d --build --wait
+      - run: pnpm --filter e2e test
+      - run: scripts/chaos.sh
+      - if: failure()
+        run: docker compose -f infra/docker/compose.yml logs --no-color > reports/stack.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: e2e-report, path: reports/ }

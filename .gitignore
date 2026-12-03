@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.next/
+.turbo/
+.env
+coverage/
+reports/*
+!reports/.gitkeep
+test-results/
+playwright-report/
+reports/mutation/
+.terraform/
+*.tfstate*
+.dart_tool/
+build/

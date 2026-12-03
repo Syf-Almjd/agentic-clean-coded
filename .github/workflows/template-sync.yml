@@ -1,0 +1,21 @@
+# In projects created from this template: weekly PR pulling template improvements (copier update).
+name: template-sync
+on:
+  schedule: [{ cron: "0 6 * * 1" }]
+  workflow_dispatch: {}
+permissions: { contents: write, pull-requests: write }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - id: check   # only projects created from the template have answers to update from
+        run: echo "ok=$([ -f .copier-answers.yml ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.check.outputs.ok == 'true'
+        run: pipx install copier && git config user.name "template-sync" && git config user.email "template-sync@users.noreply.github.com"
+      - if: steps.check.outputs.ok == 'true'
+        run: copier update --defaults --conflict inline
+      - if: steps.check.outputs.ok == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with: { branch: template-sync, title: "Template sync", labels: "1-two-way", body: "Pulls the latest template changes. Resolve any inline conflicts before merging." }

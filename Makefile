@@ -1,0 +1,43 @@
+# One command surface for people and agents. `make help` lists everything.
+DC := docker compose -f infra/docker/compose.yml
+.DEFAULT_GOAL := help
+.PHONY: help doctor install dev dev-legacy down logs test contract e2e mutation chaos eval docs-check claim new-service mobile-client pr-type hooks-test
+
+help:            ## list commands
+	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
+doctor:          ## check tools, daemon, ports, env
+	@scripts/doctor.sh
+install:         ## install dependencies and Playwright browser
+	pnpm install && pnpm --filter e2e install-browsers
+dev:             ## full stack locally: postgres, mailpit, jaeger, services, web
+	$(DC) up -d --build --wait && echo "web :3000  api :8080  mail :8025  traces :16686"
+dev-legacy:      ## stack plus the old app from slop/ behind the gateway
+	LEGACY_URL=http://legacy:9000 $(DC) --profile legacy up -d --build --wait
+down:            ## stop the stack (keeps data)
+	$(DC) --profile legacy down
+logs:            ## all logs for one request: make logs id=<request-id>
+	@scripts/logs.sh $(id)
+test:            ## build, typecheck, unit + integration tests, hook tests
+	pnpm turbo run build typecheck && pnpm turbo run test --filter './packages/*' --filter './services/*' && node --test .claude/hooks/
+contract:        ## regenerate openapi.json and run contract tests
+	pnpm run contract
+e2e:             ## Playwright against the running stack (make dev first)
+	pnpm --filter e2e test
+mutation:        ## mutation testing, score must stay >= 60%
+	pnpm --filter @app/identity mutation
+chaos:           ## kill a service mid-run and check the rest survives
+	@scripts/chaos.sh
+eval:            ## everything /sleep-eval runs, report in reports/
+	@scripts/sleep-eval.sh
+docs-check:      ## doc line budgets, broken links, stale handoffs, lessons to promote
+	@scripts/docs-check.sh
+hooks-test:      ## test the agent safety hooks
+	node --test .claude/hooks/
+claim:           ## claim a task: make claim task=012-login lane=identity [budget=4]
+	@scripts/claim.sh $(task) $(lane) $(budget)
+new-service:     ## scaffold a service: make new-service name=billing port=4003
+	@scripts/new-service.sh $(name) $(port)
+pr-type:         ## minimum PR type for this branch
+	@scripts/pr-type-detect.sh origin/main
+mobile-client:   ## generate the Dart API client from openapi.json
+	docker run --rm -v $(PWD):/w openapitools/openapi-generator-cli generate -i /w/packages/contracts/openapi.json -g dart -o /w/apps/mobile/lib/api/generated

@@ -1,0 +1,9 @@
+# Create:  copier copy gh:<you>/agentic-clean-coded my-project
+# Update:  copier update   (pulls template improvements into an existing project)
+_subdirectory: .
+_answers_file: .copier-answers.yml
+_exclude: [".git", "node_modules", "reports/*", "work/claims/[!_]*", "work/handoffs/[!_]*", "copier.yml"]
+_skip_if_exists: ["docs/lessons.md", "docs/specs/*", "docs/decisions/0*", "ownership.yml"]
+project_name:
+  type: str
+  help: Project name

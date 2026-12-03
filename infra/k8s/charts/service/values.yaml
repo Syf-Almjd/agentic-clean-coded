@@ -1,0 +1,12 @@
+name: ""                 # required
+image: { repository: "", tag: latest }
+port: 8080
+replicas: 2
+env: {}                  # plain values
+secretEnv: []            # names of keys in the <name>-secrets Secret (from the cloud secret manager)
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits: { memory: 256Mi }
+autoscaling: { enabled: true, min: 2, max: 10, cpu: 70 }
+migrations: { enabled: false, args: ["dist/main.js", "--migrate-only"] }
+ingress: { enabled: false, host: "" }

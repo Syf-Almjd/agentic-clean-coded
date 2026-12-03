@@ -1,0 +1,9 @@
+# Lessons
+
+One line per lesson: `- YYYY-MM-DD [area] what went wrong → what to do instead (seen: N)`.
+Seen 3 times → turn it into a lint rule or hard rule and delete it here.
+This file merges with `merge=union`, so parallel PRs don't conflict. Append only.
+
+- 2026-12-03 [tests] Agent tests asserted the mock, not the behaviour → assert on outputs and side effects; mutation score must stay ≥ 60% (seen: 1)
+- 2026-12-03 [contracts] Response shape changed without updating `packages/contracts` → change the schema first, then the service (seen: 1)
+- 2026-12-03 [mobile] Widget test tapped the AppBar title, not the button, both read "Create account" → find by widget type: `find.widgetWithText(FilledButton, ...)` (seen: 1)

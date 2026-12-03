@@ -1,0 +1,4 @@
+apiVersion: v2
+name: service
+description: One chart for every service. Per-service settings live in infra/k8s/values/<service>.yaml.
+version: 0.1.0

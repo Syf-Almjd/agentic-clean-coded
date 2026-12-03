@@ -1,0 +1,73 @@
+# make dev            → full stack
+# make dev-legacy     → plus the old app from slop/ (adoption)
+name: app
+x-service: &service
+  restart: unless-stopped
+  environment: &env
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+    LOG_LEVEL: info
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: app }
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "app"], interval: 2s, retries: 30 }
+
+  mailpit:            # catches every email locally; nothing leaves your machine
+    image: axllent/mailpit:latest
+    ports: ["1025:1025", "8025:8025"]
+
+  jaeger:             # traces across services, search by request id
+    image: jaegertracing/all-in-one:latest
+    environment: { COLLECTOR_OTLP_ENABLED: "true" }
+    ports: ["16686:16686", "4318:4318"]
+
+  identity:
+    <<: *service
+    build: { context: ../.., dockerfile: infra/docker/service.Dockerfile, args: { SERVICE: identity } }
+    environment:
+      <<: *env
+      PORT: "4001"
+      DATABASE_URL: postgres://app:app@postgres:5432/app
+      JWT_SECRET: local-dev-secret
+      NOTIFICATION_URL: http://notification:4002
+    ports: ["4001:4001"]
+    depends_on: { postgres: { condition: service_healthy } }
+
+  notification:
+    <<: *service
+    build: { context: ../.., dockerfile: infra/docker/service.Dockerfile, args: { SERVICE: notification } }
+    environment: { <<: *env, PORT: "4002", SMTP_URL: "smtp://mailpit:1025" }
+    ports: ["4002:4002"]
+    depends_on: [mailpit]
+
+  gateway:
+    <<: *service
+    build: { context: ../.., dockerfile: infra/docker/service.Dockerfile, args: { SERVICE: gateway } }
+    environment:
+      <<: *env
+      PORT: "8080"
+      IDENTITY_URL: http://identity:4001
+      NOTIFICATION_URL: http://notification:4002
+      WEB_ORIGIN: http://localhost:3000
+      LEGACY_URL: ${LEGACY_URL:-}
+    ports: ["8080:8080"]
+    depends_on: [identity, notification]
+
+  web:
+    <<: *service
+    build: { context: ../.., dockerfile: infra/docker/web.Dockerfile, args: { NEXT_PUBLIC_API_URL: http://localhost:8080 } }
+    ports: ["3000:3000"]
+    depends_on: [gateway]
+
+  legacy:             # the archaeologist fills slop/Dockerfile during /unslop
+    profiles: [legacy]
+    build: { context: ../../slop }
+    environment: { SMTP_URL: "smtp://mailpit:1025", DATABASE_URL: postgres://app:app@postgres:5432/app }
+    ports: ["9000:9000"]
+    depends_on: [postgres, mailpit]
+
+volumes:
+  pgdata:

@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: {{ required "name is required" .Values.name }}, labels: { app: {{ .Values.name }} } }
+spec:
+  replicas: {{ .Values.replicas }}
+  selector: { matchLabels: { app: {{ .Values.name }} } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  template:
+    metadata: { labels: { app: {{ .Values.name }} } }
+    spec:
+      securityContext: { runAsNonRoot: true }
+      containers:
+        - name: {{ .Values.name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports: [{ containerPort: {{ .Values.port }} }]
+          env:
+            - { name: PORT, value: "{{ .Values.port }}" }
+            {{- range $k, $v := .Values.env }}
+            - { name: {{ $k }}, value: {{ $v | quote }} }
+            {{- end }}
+            {{- range .Values.secretEnv }}
+            - name: {{ . }}
+              valueFrom: { secretKeyRef: { name: {{ $.Values.name }}-secrets, key: {{ . }} } }
+            {{- end }}
+          readinessProbe: { httpGet: { path: /ready, port: {{ .Values.port }} }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: {{ .Values.port }} }, periodSeconds: 10 }
+          resources: {{- toYaml .Values.resources | nindent 12 }}

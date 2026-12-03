@@ -1,0 +1,1 @@
+{ "testRunner": "vitest", "mutate": ["src/**/*.ts", "!src/**/*.test.ts", "!src/main.ts"], "thresholds": { "high": 80, "low": 60, "break": 60 }, "reporters": ["clear-text", "json"], "jsonReporter": { "fileName": "../../reports/mutation/identity.json" } }

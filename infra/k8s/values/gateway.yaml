@@ -1,0 +1,4 @@
+name: gateway
+port: 8080
+env: { IDENTITY_URL: http://identity, NOTIFICATION_URL: http://notification }
+ingress: { enabled: true, host: api.example.com }

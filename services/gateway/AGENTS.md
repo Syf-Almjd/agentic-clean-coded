@@ -1,0 +1,5 @@
+# gateway
+The only entry point for clients. Lane: `gateway`. Port 8080.
+- `/<prefix>/*` is forwarded to the upstream in `src/routes.ts`, with the prefix stripped and x-request-id kept.
+- Unmatched paths go to LEGACY_URL when set (used while adopting code from `slop/`), else 404.
+- CORS allows WEB_ORIGIN. Auth checks belong here once added.

@@ -1,0 +1,16 @@
+# Hard rules
+
+Breaking one of these fails review. Hooks and CI enforce the ones marked ⚙.
+
+1. ⚙ Never run destructive commands (`terraform destroy`, `DROP`, `TRUNCATE`, `kubectl delete`, `rm -rf` outside the repo, `docker volume rm`, `git push --force`) unless a human approved a `4-destructive` task.
+2. ⚙ Edit only paths your claim's lane allows in `ownership.yml`.
+3. Services talk only through `packages/contracts`. No importing another service's code. No reading another service's database.
+4. A service owns its tables. Schema changes are migrations in `services/<name>/migrations`, always with a down step.
+5. No real emails, payments or external calls outside production. Use the local fakes (Mailpit, payments mock).
+6. Every change ships with tests: unit for logic, integration for the service, Playwright for any user-visible flow.
+7. No secrets in code, logs or docs. Use `.env` locally and the secret manager in the cloud.
+8. Every log line in a request carries the request ID. Use `service-kit`, never `console.log` in services.
+9. ⚙ Every PR has exactly one type label from `docs/pr-types.md`, and CI checks it is high enough.
+10. The orchestrator does not write feature code. It plans, delegates, reviews and merges.
+11. Stop and ask a human when: the spec is unclear, a fix loop hits 3 rounds, or a task exceeds its budget.
+12. Update docs in the same PR as the code (see AGENTS.md §5).

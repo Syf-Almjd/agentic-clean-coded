@@ -1,0 +1,5 @@
+name: identity
+port: 4001
+env: { NOTIFICATION_URL: http://notification }
+secretEnv: [DATABASE_URL, JWT_SECRET]
+migrations: { enabled: true }

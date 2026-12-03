@@ -1,0 +1,35 @@
+# Preview environment per PR in namespace pr-<n>. Enable by setting repo variable PREVIEW_ENABLED=true
+# and secrets AWS_ROLE_ARN, CLUSTER_NAME, REGISTRY.
+name: preview
+on:
+  pull_request: { types: [opened, synchronize, reopened, closed] }
+permissions: { id-token: write, contents: read, pull-requests: write }
+jobs:
+  deploy:
+    if: vars.PREVIEW_ENABLED == 'true' && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    env: { NS: "pr-${{ github.event.number }}", TAG: "pr-${{ github.event.number }}-${{ github.sha }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: aws-actions/configure-aws-credentials@v5
+        with: { role-to-assume: "${{ secrets.AWS_ROLE_ARN }}", aws-region: eu-west-1 }
+      - uses: azure/setup-helm@v4
+      - run: aws eks update-kubeconfig --name "${{ secrets.CLUSTER_NAME }}"
+      - run: aws ecr get-login-password | docker login --username AWS --password-stdin "${{ secrets.REGISTRY }}"
+      - name: Build, push, deploy each service
+        run: |
+          for s in identity notification gateway; do
+            img="${{ secrets.REGISTRY }}/${s}"
+            docker build -f infra/docker/service.Dockerfile --build-arg SERVICE=$s -t "$img:$TAG" . && docker push "$img:$TAG"
+            helm upgrade --install "$s" infra/k8s/charts/service -n "$NS" --create-namespace \
+              -f infra/k8s/values/$s.yaml -f infra/k8s/values/staging.yaml --set image.repository="$img" --set image.tag="$TAG" --set ingress.enabled=false
+          done
+      - run: gh pr comment ${{ github.event.number }} --body "Preview deployed to namespace \`$NS\`." || true
+        env: { GH_TOKEN: "${{ github.token }}" }
+  teardown:
+    if: vars.PREVIEW_ENABLED == 'true' && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v5
+        with: { role-to-assume: "${{ secrets.AWS_ROLE_ARN }}", aws-region: eu-west-1 }
+      - run: aws eks update-kubeconfig --name "${{ secrets.CLUSTER_NAME }}" && kubectl delete namespace "pr-${{ github.event.number }}" --ignore-not-found

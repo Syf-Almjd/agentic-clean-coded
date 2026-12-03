@@ -1,0 +1,7 @@
+{
+  "name": "legacy-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "vitest run", "record": "vitest run -u" },
+  "devDependencies": { "vitest": "^3.2.0" }
+}

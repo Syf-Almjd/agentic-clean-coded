@@ -1,0 +1,25 @@
+name: sleep-eval
+on:
+  schedule: [{ cron: "0 2 * * *" }]   # nightly
+  workflow_dispatch: {}
+permissions: { contents: read, issues: write }
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile && pnpm --filter e2e exec playwright install --with-deps chromium
+      - id: eval
+        run: scripts/sleep-eval.sh
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: sleep-eval, path: reports/ }
+      - name: Open an issue when anything failed
+        if: steps.eval.outcome == 'failure'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh issue create --label sleep-eval --title "sleep-eval failed $(date +%F)" --body-file "$(ls -t reports/eval-*.md | head -1)"

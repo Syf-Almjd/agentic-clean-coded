@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "playwright": { "command": "npx", "args": ["-y", "@playwright/mcp@latest"] },
+    "github": { "type": "http", "url": "https://api.githubcopilot.com/mcp/" },
+    "postgres": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-postgres", "postgres://app:app@localhost:5432/app"] }
+  }
+}
