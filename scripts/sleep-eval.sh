@@ -13,7 +13,7 @@ step() { local name=$1; shift; local t0=$SECONDS
 wait_up() { for _ in $(seq 1 90); do curl -sf http://localhost:8080/health >/dev/null && curl -sf http://localhost:3000 >/dev/null && return 0; sleep 2; done; return 1; }
 
 step doctor        scripts/doctor.sh
-step hooks         node --test .claude/hooks/
+step hooks         node --test .claude/hooks/hooks.test.mjs
 step docs          scripts/docs-check.sh
 step architecture  node scripts/arch-check.mjs
 step build         pnpm turbo run build

@@ -1,4 +1,4 @@
-// Run: node --test .claude/hooks/   (also runs in CI)
+// Run: node --test .claude/hooks/hooks.test.mjs   (also runs in CI)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

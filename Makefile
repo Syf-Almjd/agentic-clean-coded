@@ -18,7 +18,7 @@ down:            ## stop the stack (keeps data)
 logs:            ## all logs for one request: make logs id=<request-id>
 	@scripts/logs.sh $(id)
 test:            ## build, typecheck, unit + integration tests, hook tests
-	pnpm turbo run build typecheck && pnpm turbo run test --filter './packages/*' --filter './services/*' && node --test .claude/hooks/ && node scripts/arch-check.mjs
+	pnpm turbo run build typecheck && pnpm turbo run test --filter './packages/*' --filter './services/*' && node --test .claude/hooks/hooks.test.mjs && node scripts/arch-check.mjs
 contract:        ## regenerate openapi.json and run contract tests
 	pnpm run contract
 e2e:             ## Playwright against the running stack (make dev first)
@@ -34,7 +34,7 @@ docs-check:      ## doc line budgets, broken links, stale handoffs, lessons to p
 arch-check:      ## clean architecture layers and file size limits
 	@node scripts/arch-check.mjs
 hooks-test:      ## test the agent safety hooks
-	node --test .claude/hooks/
+	node --test .claude/hooks/hooks.test.mjs
 claim:           ## claim a task: make claim task=012-login lane=identity [budget=4]
 	@scripts/claim.sh $(task) $(lane) $(budget)
 new-service:     ## scaffold a service: make new-service name=billing port=4003
