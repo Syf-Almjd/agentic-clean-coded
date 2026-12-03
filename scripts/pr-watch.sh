@@ -33,6 +33,7 @@ main() {
     checks=$(gh pr checks "$pr" --json name,bucket,link 2>&1); rc=$?
     # gh pr checks: 0 = all passed, 1 = some failed, 8 = some pending. Anything else is a real error.
     case $rc in 0|1|8) ;; *) echo "gh pr checks failed (exit $rc): $checks"; exit 3 ;; esac
+    jq -e . >/dev/null 2>&1 <<< "$checks" || checks='[]'   # right after a push gh prints "no checks reported" as text
     failed=$(jq -r '.[] | select(.bucket == "fail") | "\(.name)\t\(.link)"' <<< "$checks")
 
     [ -n "$failed" ] && break                         # fail fast: start fixing while the rest finish
