@@ -12,14 +12,19 @@ export type ServiceOptions = {
   ready?: () => Promise<boolean>;
   /** Where JSON log lines go. Defaults to stdout. Tests pass a collector. */
   logStream?: { write(line: string): void };
+  /** Trust x-forwarded-for from the gateway so request.ip is the real client. Only for services clients can't reach directly. */
+  trustProxy?: boolean;
 };
 
 /**
  * Every service starts here: JSON logs tagged with service + request ID,
  * x-request-id in and out, Zod errors as 400, one error shape, /health and /ready.
  */
-export function createService({ name, logLevel = process.env.LOG_LEVEL ?? "info", ready, logStream }: ServiceOptions): FastifyInstance {
+export function createService({
+  name, logLevel = process.env.LOG_LEVEL ?? "info", ready, logStream, trustProxy = process.env.TRUST_PROXY === "true",
+}: ServiceOptions): FastifyInstance {
   const app = Fastify({
+    trustProxy,
     logger: {
       level: process.env.NODE_ENV === "test" && !logStream ? "silent" : logLevel,
       base: { service: name },
@@ -38,6 +43,12 @@ export function createService({ name, logLevel = process.env.LOG_LEVEL ?? "info"
     }
     if (err instanceof HttpError) {
       return reply.status(err.status).send({ error: { code: err.code, message: err.message, requestId } });
+    }
+    // Framework and plugin errors with a 4xx status (body too large, bad content type, rate limited) keep it.
+    const status = (err as { statusCode?: number }).statusCode;
+    if (status && status >= 400 && status < 500) {
+      const code = String((err as { code?: string }).code ?? "client_error").toLowerCase();
+      return reply.status(status).send({ error: { code, message: (err as Error).message, requestId } });
     }
     req.log.error({ err }, "unhandled error");
     return reply.status(500).send({ error: { code: "internal", message: "Internal error", requestId } });

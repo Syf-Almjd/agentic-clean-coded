@@ -39,4 +39,11 @@ describe("gateway", () => {
     expect(r.statusCode).toBe(204);
     expect(r.headers["access-control-allow-origin"]).toBe("http://web");
   });
+
+  it("overwrites x-forwarded-for with the client IP so clients can't spoof it", async () => {
+    const f = vi.fn<typeof fetch>().mockResolvedValue(ok({}));
+    const app = buildApp({ routes: { identity: "http://identity" }, webOrigin: "*", fetch: f });
+    await app.inject({ method: "POST", url: "/identity/login", payload: {}, headers: { "x-forwarded-for": "6.6.6.6" }, remoteAddress: "10.0.0.7" });
+    expect((f.mock.calls[0]![1]!.headers as Record<string, string>)["x-forwarded-for"]).toBe("10.0.0.7");
+  });
 });
