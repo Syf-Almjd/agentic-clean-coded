@@ -7,3 +7,5 @@ allowBuilds:
   esbuild: true
   protobufjs: false
   sharp: true
+injectWorkspacePackages: true   # pnpm deploy copies shared packages into images
+syncInjectedDepsAfterScripts: [build]

@@ -7,7 +7,7 @@ WORKDIR /repo
 COPY . .
 RUN pnpm install --frozen-lockfile \
  && pnpm turbo run build --filter "@app/${SERVICE}..." \
- && pnpm --filter "@app/${SERVICE}" deploy --prod --legacy /out
+ && pnpm --filter "@app/${SERVICE}" deploy --prod /out
 
 FROM node:22-alpine
 ENV NODE_ENV=production
