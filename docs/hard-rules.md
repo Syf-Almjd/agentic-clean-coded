@@ -15,4 +15,6 @@ Breaking one of these fails review. Hooks and CI enforce the ones marked ⚙.
 11. Stop and ask a human when: the spec is unclear, a fix loop hits 3 rounds, or a task exceeds its budget.
 12. Code in `research/*/spikes/` is throwaway. Never import it. Port what you need through a normal task.
 13. Never change the confirmed stack without the user. Record each stack choice in `docs/decisions/`.
-14. Update docs in the same PR as the code (see AGENTS.md §5).
+14. ⚙ Follow the layers in `docs/architecture.md`: services use clean architecture, web uses routes → features → lib, mobile uses MVVM. `make arch-check` must pass.
+15. Keep it simple (`docs/architecture.md` § Keep it simple). The simplest change that meets the spec wins review. Clever code fails it.
+16. Update docs in the same PR as the code (see AGENTS.md §5).

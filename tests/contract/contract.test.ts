@@ -4,7 +4,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { routes, ErrorBody, type Route } from "@app/contracts";
 import { buildApp as identity } from "../../services/identity/src/app.js";
-import { MemoryUserRepo } from "../../services/identity/src/repo.js";
+import { MemoryUserRepo } from "../../services/identity/src/infrastructure/memory-user-repo.js";
 import { buildApp as notification } from "../../services/notification/src/app.js";
 
 const apps = {

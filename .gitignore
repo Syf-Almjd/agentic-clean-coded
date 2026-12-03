@@ -13,3 +13,4 @@ reports/mutation/
 *.tfstate*
 .dart_tool/
 build/
+*.tsbuildinfo

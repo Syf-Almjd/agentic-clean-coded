@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { User, LoginResponse } from "@app/contracts";
-import { buildApp, type Notifier } from "./app.js";
-import { MemoryUserRepo } from "./repo.js";
+import { buildApp, type Notifier } from "../app.js";
+import { MemoryUserRepo } from "../infrastructure/memory-user-repo.js";
 
 const alice = { email: "Alice@Example.com", password: "correct-horse", name: "Alice" };
 

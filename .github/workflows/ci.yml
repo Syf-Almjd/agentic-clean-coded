@@ -28,6 +28,7 @@ jobs:
       - run: git diff --exit-code packages/contracts/openapi.json || (echo "openapi.json is stale. Run make contract." && exit 1)
       - run: node --test .claude/hooks/
       - run: scripts/docs-check.sh
+      - run: node scripts/arch-check.mjs
 
   pr-type:
     if: github.event_name == 'pull_request'

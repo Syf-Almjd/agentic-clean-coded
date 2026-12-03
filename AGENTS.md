@@ -3,7 +3,7 @@
 Every agent (Claude, Codex, Cursor, any model) reads this first. Keep it under 150 lines.
 
 ## 1. Before anything
-1. Read `docs/hard-rules.md`. These are non-negotiable.
+1. Read `docs/hard-rules.md`. These are non-negotiable. Then `docs/architecture.md`: the layers, and **keep it simple**.
 2. Read `docs/lessons.md`. These are mistakes already made here. Don't repeat them.
 3. Check `work/claims/` so you don't take work someone else holds.
 4. If `work/handoffs/<your-branch>.md` exists, resume from it.
@@ -50,6 +50,7 @@ make eval          # everything sleep-eval runs
 make new-service name=billing
 make claim task=012-login lane=identity
 make docs-check    # line budgets, stale docs, broken links
+make arch-check    # clean architecture layers and file size limits
 ```
 
 ## 5. Keep the docs alive (required, not optional)

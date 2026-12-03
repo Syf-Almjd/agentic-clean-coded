@@ -3,7 +3,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { migrate } from "@app/service-kit";
-import { PgUserRepo } from "../src/repo.js";
+import { PgUserRepo } from "../src/infrastructure/pg-user-repo.js";
 
 const url = process.env.DATABASE_URL;
 describe.skipIf(!url)("PgUserRepo + migrations", () => {

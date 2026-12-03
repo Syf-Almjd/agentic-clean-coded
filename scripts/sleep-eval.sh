@@ -15,6 +15,7 @@ wait_up() { for _ in $(seq 1 90); do curl -sf http://localhost:8080/health >/dev
 step doctor        scripts/doctor.sh
 step hooks         node --test .claude/hooks/
 step docs          scripts/docs-check.sh
+step architecture  node scripts/arch-check.mjs
 step build         pnpm turbo run build
 step typecheck     pnpm turbo run typecheck
 step unit          pnpm turbo run test --filter './packages/*' --filter './services/*'

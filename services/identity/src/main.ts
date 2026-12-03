@@ -1,12 +1,13 @@
-import { startTracing, loadConfig, migrate, callService } from "@app/service-kit";
+// Composition root: reads config, builds real adapters, starts the server.
+import { startTracing, loadConfig, migrate } from "@app/service-kit";
 await startTracing("identity");
 
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { z } from "zod";
-import { SendEmailResponse } from "@app/contracts";
 import { buildApp } from "./app.js";
-import { PgUserRepo } from "./repo.js";
+import { PgUserRepo } from "./infrastructure/pg-user-repo.js";
+import { httpNotifier } from "./infrastructure/http-notifier.js";
 
 const cfg = loadConfig(z.object({
   PORT: z.coerce.number().default(4001),
@@ -26,10 +27,8 @@ if (process.argv.includes("--migrate-only")) process.exit(0); // Helm pre-upgrad
 
 const app = buildApp({
   users: new PgUserRepo(pool),
+  notify: httpNotifier(cfg.NOTIFICATION_URL),
   jwtSecret: cfg.JWT_SECRET,
   ready: async () => (await pool.query("SELECT 1")).rowCount === 1,
-  notify: async (to, name, requestId) => {
-    await callService(`${cfg.NOTIFICATION_URL}/emails`, { body: { to, template: "welcome", data: { name } }, requestId, response: SendEmailResponse });
-  },
 });
 await app.listen({ port: cfg.PORT, host: "0.0.0.0" });

@@ -1,7 +1,8 @@
 import { createService } from "@app/service-kit";
+import { registerRoutes } from "./http/routes.js";
 
 export function buildApp() {
   const app = createService({ name: "__NAME__" });
-  // Add routes here. Parse bodies with schemas from @app/contracts.
+  registerRoutes(app);
   return app;
 }

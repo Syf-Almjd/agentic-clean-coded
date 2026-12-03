@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { SendEmailResponse } from "@app/contracts";
-import { buildApp, type Mailer } from "./app.js";
+import { buildApp, type Mailer } from "../app.js";
 
 describe("notification", () => {
   it("renders the welcome template and sends it with the request id", async () => {
