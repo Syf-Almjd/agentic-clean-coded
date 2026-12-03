@@ -1,3 +1,4 @@
 name: notification
 port: 4002
 secretEnv: [SMTP_URL]
+networkPolicy: { allowFrom: [identity] }

@@ -10,3 +10,4 @@ resources:
 autoscaling: { enabled: true, min: 2, max: 10, cpu: 70 }
 migrations: { enabled: false, args: ["dist/main.js", "--migrate-only"] }
 ingress: { enabled: false, host: "" }
+networkPolicy: { allowFrom: [] }   # app names allowed to call this service. Empty = no policy.

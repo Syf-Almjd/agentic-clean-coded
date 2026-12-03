@@ -1,35 +1,48 @@
 #!/usr/bin/env bash
 # Waits for every check on a PR, then prints the failing job logs so the agent can fix them.
 # Usage: scripts/pr-watch.sh [pr-number]   (default: PR of the current branch)
-# Exit: 0 all green · 1 a check failed · 2 timed out or stuck · 3 could not read GitHub
+# Exit: 0 all green · 1 a check failed · 2 timed out or stuck · 3 could not read GitHub · 4 PR merged or closed meanwhile
+# REQUIRED_WORKFLOWS (default "ci"): workflows that must have run on the head commit before green counts.
 set -uo pipefail
 # Everything runs inside main, so bash parses the whole file before running.
 # Editing this script while a watch is in progress can't corrupt the running copy.
 main() {
   pr=${1:-$(gh pr view --json number --jq .number 2>/dev/null)}
   [ -n "$pr" ] || { echo "No PR for this branch. Open one first."; exit 1; }
-  limit=${MAX_MINUTES:-45}; max=$((limit * 60)); waited=0
+  limit=${MAX_MINUTES:-45}; max=$((limit * 60)); waited=0; since_push=0
+  grace=${START_GRACE_SECONDS:-180}   # a required workflow that has not started by then never will (path filter, typo, disabled)
   sha=$(gh pr view "$pr" --json headRefOid --jq .headRefOid) || exit 3
   echo "Watching PR #$pr at ${sha:0:7} (limit $limit min)"
 
   while :; do
-    # Done only when every workflow run for the head commit exists and has completed.
-    # Checks alone are not enough: right after a push only fast external checks are listed.
+    state=$(gh pr view "$pr" --json state,headRefOid --jq '"\(.state) \(.headRefOid)"') || exit 3
+    [ "${state%% *}" = OPEN ] || { echo "PR #$pr is ${state%% *} — nothing to watch. Commits pushed after a merge are not on the base branch: open a new PR."; exit 4; }
+    [ "${state#* }" = "$sha" ] || { sha=${state#* }; since_push=0; echo "New push: now watching ${sha:0:7}"; }
+
+    # Done only when the required workflows have runs on the head commit and every run has completed.
+    # Checks alone are not enough: right after a push only fast checks (or instantly skipped workflows) are listed.
     runs=$(gh run list --commit "$sha" --json status,workflowName 2>&1) || { echo "gh run list failed: $runs"; exit 3; }
-    total=$(jq length <<< "$runs"); open=$(jq '[.[] | select(.status != "completed")] | length' <<< "$runs")
+    missing=""
+    for w in ${REQUIRED_WORKFLOWS:-ci}; do jq -e --arg w "$w" 'any(.workflowName == $w)' <<< "$runs" >/dev/null || missing="$missing $w"; done
+    if [ -n "$missing" ] && [ "$since_push" -ge "$grace" ]; then
+      echo "STUCK: no run of required workflow(s)$missing on ${sha:0:7} after ${grace}s."
+      echo "Check its 'on:' triggers and path filters, or set REQUIRED_WORKFLOWS."; exit 2
+    fi
+    open=$(jq '[.[] | select(.status != "completed")] | length' <<< "$runs")
 
     checks=$(gh pr checks "$pr" --json name,bucket,link 2>&1); rc=$?
     # gh pr checks: 0 = all passed, 1 = some failed, 8 = some pending. Anything else is a real error.
     case $rc in 0|1|8) ;; *) echo "gh pr checks failed (exit $rc): $checks"; exit 3 ;; esac
+    jq -e . >/dev/null 2>&1 <<< "$checks" || checks='[]'   # right after a push gh prints "no checks reported" as text
     failed=$(jq -r '.[] | select(.bucket == "fail") | "\(.name)\t\(.link)"' <<< "$checks")
 
     [ -n "$failed" ] && break                         # fail fast: start fixing while the rest finish
-    [ "$total" -gt 0 ] && [ "$open" = 0 ] && break
+    [ -z "$missing" ] && [ "$open" = 0 ] && break
     if [ "$waited" -ge "$max" ]; then
       echo "TIMEOUT after $limit min. Still running:"; jq -r '.[] | select(.status != "completed") | "  \(.workflowName)"' <<< "$runs"
       echo "A job this slow is a bug: add or lower its timeout-minutes, then cancel and re-run."; exit 2
     fi
-    sleep 20; waited=$((waited + 20))
+    sleep 20; waited=$((waited + 20)); since_push=$((since_push + 20))
   done
 
   gh pr checks "$pr" 2>/dev/null | sed 's/^/  /'

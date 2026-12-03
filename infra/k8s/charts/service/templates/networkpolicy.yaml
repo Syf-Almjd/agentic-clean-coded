@@ -1,0 +1,15 @@
+{{- if .Values.networkPolicy.allowFrom }}
+# Only the listed apps may call this service. Needs a CNI that enforces NetworkPolicy (EKS: VPC CNI network policies).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: {{ .Values.name }} }
+spec:
+  podSelector: { matchLabels: { app: {{ .Values.name }} } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- range .Values.networkPolicy.allowFrom }}
+        - podSelector: { matchLabels: { app: {{ . }} } }
+        {{- end }}
+      ports: [{ port: {{ .Values.port }} }]
+{{- end }}
