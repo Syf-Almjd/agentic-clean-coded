@@ -8,3 +8,7 @@ This file merges with `merge=union`, so parallel PRs don't conflict. Append only
 - 2026-12-03 [contracts] Response shape changed without updating `packages/contracts` → change the schema first, then the service (seen: 1)
 - 2026-12-03 [mobile] Widget test tapped the AppBar title, not the button, both read "Create account" → find by widget type: `find.widgetWithText(FilledButton, ...)` (seen: 1)
 - 2026-12-03 [e2e] Next.js adds a hidden route announcer with role="alert", so page-wide `getByRole("alert")` matched twice → scope to `page.getByRole("main")` (seen: 1)
+- 2026-12-03 [ci] `node --test <folder>` works on Node 26 but not 22 → pass the test file path (seen: 1)
+- 2026-12-03 [ci] Turbo hides env vars from tasks, so Postgres tests silently skipped in CI → list them in `passThroughEnv` (seen: 1)
+- 2026-12-03 [docker] `pnpm deploy --legacy` symlinks workspace packages to the source tree, breaking images → `injectWorkspacePackages: true` and plain `deploy` (seen: 1)
+- 2026-12-03 [ci] `docker compose up --wait` hung for an hour on a crash-looping container → always set `--wait-timeout` and job `timeout-minutes` (seen: 1)

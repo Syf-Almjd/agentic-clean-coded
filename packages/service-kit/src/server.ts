@@ -1,4 +1,4 @@
-import Fastify, { type FastifyInstance } from "fastify";
+import Fastify, { LogController, type FastifyInstance } from "fastify";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
@@ -16,7 +16,7 @@ export function createService({ name, logLevel = process.env.LOG_LEVEL ?? "info"
   const app = Fastify({
     logger: { level: process.env.NODE_ENV === "test" ? "silent" : logLevel, base: { service: name } },
     genReqId: (req) => (req.headers["x-request-id"] as string | undefined) ?? randomUUID(),
-    requestIdLogLabel: "requestId",
+    logController: new LogController({ requestIdLogLabel: "requestId" }),
   });
 
   app.addHook("onSend", async (req, reply) => { reply.header("x-request-id", req.id); });

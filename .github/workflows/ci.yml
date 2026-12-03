@@ -1,13 +1,26 @@
 name: ci
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
   push: { branches: [main] }
 concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: read }
 
 jobs:
+  workflows:
+    name: lint workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: actionlint (latest)
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash) latest .
+          ./actionlint -color
+
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:17-alpine
@@ -16,11 +29,9 @@ jobs:
         options: --health-cmd "pg_isready -U app" --health-interval 2s --health-retries 30
     env: { DATABASE_URL: "postgres://app:app@localhost:5432/app" }
     steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
-        with: { node-version: 22, cache: pnpm }
-      - run: pnpm install --frozen-lockfile
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v3          # pnpm from packageManager, Node from .node-version, then install
+        with: { cache: true, require-lockfile: true }
       - run: pnpm turbo run build typecheck
       - run: pnpm turbo run test --filter './packages/*' --filter './services/*'
       - run: pnpm run contract
@@ -31,33 +42,38 @@ jobs:
       - run: node scripts/arch-check.mjs
 
   pr-type:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - name: Exactly one type label, high enough for the diff
-        env: { LABELS: "${{ join(github.event.pull_request.labels.*.name, ' ') }}" }
+        env:
+          LABELS: "${{ join(github.event.pull_request.labels.*.name, ' ') }}"
+          BASE: "${{ github.base_ref }}"
         run: |
           types=$(tr ' ' '\n' <<< "$LABELS" | grep -E '^[0-4]-' || true)
           [ "$(grep -c . <<< "$types")" = 1 ] || { echo "Add exactly one label from docs/pr-types.md (found: '${types}')"; exit 1; }
-          scripts/pr-type-detect.sh "origin/${{ github.base_ref }}" --check "$types"
+          scripts/pr-type-detect.sh "origin/$BASE" --check "$types"
 
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: checks
     steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
-        with: { node-version: 22, cache: pnpm }
-      - run: pnpm install --frozen-lockfile && pnpm --filter e2e exec playwright install --with-deps chromium
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v3
+        with: { cache: true, require-lockfile: true }
+      - run: pnpm --filter e2e exec playwright install --with-deps chromium
       - name: Start the stack (prints all logs if anything fails to start)
-        run: docker compose -f infra/docker/compose.yml up -d --build --wait || (docker compose -f infra/docker/compose.yml ps -a; docker compose -f infra/docker/compose.yml logs --no-color; exit 1)
+        run: |
+          dc="docker compose -f infra/docker/compose.yml"
+          $dc up -d --build --wait --wait-timeout 180 || { $dc ps -a; $dc logs --no-color; exit 1; }
       - run: pnpm --filter e2e test
       - run: scripts/chaos.sh
       - if: failure()
         run: docker compose -f infra/docker/compose.yml logs --no-color > reports/stack.log
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with: { name: e2e-report, path: reports/ }

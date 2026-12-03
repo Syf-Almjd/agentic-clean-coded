@@ -16,6 +16,7 @@ step doctor        scripts/doctor.sh
 step hooks         node --test .claude/hooks/hooks.test.mjs
 step docs          scripts/docs-check.sh
 step architecture  node scripts/arch-check.mjs
+step freshness     node scripts/freshness.mjs --strict
 step build         pnpm turbo run build
 step typecheck     pnpm turbo run typecheck
 step unit          pnpm turbo run test --filter './packages/*' --filter './services/*'

@@ -18,6 +18,7 @@ Every agent (Claude, Codex, Cursor, any model) reads this first. Keep it under 1
 | Build | `/build` | implementer + test-writer subagents | code + tests, reports to orchestrator |
 | Review | `/review` | reviewer, evaluator, spec-auditor | verdicts; failures go back to the owner (max 3 rounds, then a human) |
 | Ship | `/ship` | orchestrator | PR with a type label from `docs/pr-types.md` |
+| See it through | `/pr-check` | orchestrator + lane owners | PR reviewed, every CI check green. Failures fixed at the root, not skipped. |
 | Night run | `/sleep-eval` | anyone | `reports/eval-<date>.md` |
 | Adopt old code | `/unslop` | archaeologist + migrators | old project moved into the template, behaviour unchanged |
 
@@ -51,6 +52,8 @@ make new-service name=billing
 make claim task=012-login lane=identity
 make docs-check    # line budgets, stale docs, broken links
 make arch-check    # clean architecture layers and file size limits
+make freshness     # pinned vs latest: node, pnpm, actions, npm majors (live)
+make pr-watch      # wait for this branch's PR checks, print failing logs
 ```
 
 ## 5. Keep the docs alive (required, not optional)
@@ -60,5 +63,8 @@ Update in the **same PR** as the code:
 - Same lesson three times → turn it into a lint rule or a hard rule, then delete the lesson
 - Changed a service's purpose, endpoints or env → its `AGENTS.md`
 - End of every session → update `work/handoffs/<branch>.md` (`/handoff`)
+
+## 6. Stay current
+Your training data is out of date. Before you pick or upgrade anything, check its latest version and release notes at the source, and read the docs for that version. When a tool or action has a successor, prefer it. Run `make freshness` at `/start`, before `/ship`, and in `/sleep-eval`.
 
 Write facts, not essays. If a line wouldn't stop a future mistake, delete it.

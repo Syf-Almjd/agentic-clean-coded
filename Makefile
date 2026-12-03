@@ -1,14 +1,14 @@
 # One command surface for people and agents. `make help` lists everything.
 DC := docker compose -f infra/docker/compose.yml
 .DEFAULT_GOAL := help
-.PHONY: help doctor install dev dev-legacy down logs test contract e2e mutation chaos eval docs-check claim new-service mobile-client pr-type hooks-test arch-check
+.PHONY: help doctor install dev dev-legacy down logs test contract e2e mutation chaos eval docs-check claim new-service mobile-client pr-type hooks-test arch-check freshness pr-watch
 
 help:            ## list commands
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
 doctor:          ## check tools, daemon, ports, env
 	@scripts/doctor.sh
 install:         ## install dependencies and Playwright browser
-	pnpm install && pnpm --filter e2e install-browsers
+	pnpm install && pnpm --filter e2e exec playwright install chromium
 dev:             ## full stack locally: postgres, mailpit, jaeger, services, web
 	$(DC) up -d --build --wait && echo "web :3000  api :8080  mail :8025  traces :16686"
 dev-legacy:      ## stack plus the old app from slop/ behind the gateway
@@ -33,6 +33,10 @@ docs-check:      ## doc line budgets, broken links, stale handoffs, lessons to p
 	@scripts/docs-check.sh
 arch-check:      ## clean architecture layers and file size limits
 	@node scripts/arch-check.mjs
+freshness:       ## pinned vs latest versions, checked live
+	@node scripts/freshness.mjs
+pr-watch:        ## wait for this branch's PR checks, print failing logs
+	@scripts/pr-watch.sh $(pr)
 hooks-test:      ## test the agent safety hooks
 	node --test .claude/hooks/hooks.test.mjs
 claim:           ## claim a task: make claim task=012-login lane=identity [budget=4]
