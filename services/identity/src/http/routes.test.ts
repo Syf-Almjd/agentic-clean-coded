@@ -61,4 +61,31 @@ describe("identity", () => {
     expect(wrong.statusCode).toBe(401);
     expect(unknown.json().error.code).toBe(wrong.json().error.code);
   });
+
+  it("rate-limits login per account: the 6th try in a minute gets 429, other accounts still work", async () => {
+    await register();
+    const attempt = (email: string) => app.inject({ method: "POST", url: "/login", payload: { email, password: "wrong-password" } });
+    for (let i = 0; i < 5; i++) expect((await attempt("alice@example.com")).statusCode).toBe(401);
+    const blocked = await attempt("ALICE@example.com"); // same account, different case
+    expect(blocked.statusCode).toBe(429);
+    expect(blocked.json().error.code).toBe("rate_limited");
+    expect(blocked.json().error.requestId).toBeTruthy();
+    expect((await attempt("bob@example.com")).statusCode).toBe(401);
+  });
+
+  it("rate-limits registration per client", async () => {
+    const codes = [];
+    for (let i = 0; i < 11; i++) codes.push((await register({ ...alice, email: `u${i}@example.com` })).statusCode);
+    expect(codes.slice(0, 10).every((c) => c === 201)).toBe(true);
+    expect(codes[10]).toBe(429);
+  });
+
+  it("also limits login per client across accounts, so one IP can't spray many accounts", async () => {
+    const codes = [];
+    for (let i = 0; i < 21; i++) {
+      codes.push((await app.inject({ method: "POST", url: "/login", payload: { email: `x${i}@example.com`, password: "wrong-pass" } })).statusCode);
+    }
+    expect(codes.slice(0, 20).every((c) => c === 401)).toBe(true);
+    expect(codes[20]).toBe(429);
+  });
 });

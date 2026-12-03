@@ -4,12 +4,13 @@ import { registerRoutes } from "./http/routes.js";
 import { scryptHasher } from "./infrastructure/scrypt-hasher.js";
 import { jwtTokens } from "./infrastructure/jwt-tokens.js";
 import type { Notifier, PasswordHasher, UserRepo } from "./application/ports.js";
+import type { Limits } from "./http/rate-limits.js";
 
 export type { Notifier } from "./application/ports.js";
-export type Deps = { users: UserRepo; notify: Notifier; jwtSecret: string; hasher?: PasswordHasher; ready?: () => Promise<boolean> };
+export type Deps = { users: UserRepo; notify: Notifier; jwtSecret: string; hasher?: PasswordHasher; limits?: Limits; ready?: () => Promise<boolean> };
 
-export function buildApp({ users, notify, jwtSecret, hasher = scryptHasher, ready }: Deps) {
+export function buildApp({ users, notify, jwtSecret, hasher = scryptHasher, limits, ready }: Deps) {
   const app = createService({ name: "identity", ready });
-  registerRoutes(app, { users, notify, hasher, tokens: jwtTokens(jwtSecret) });
+  registerRoutes(app, { users, notify, hasher, limits, tokens: jwtTokens(jwtSecret) });
   return app;
 }
