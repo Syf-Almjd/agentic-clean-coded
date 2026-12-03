@@ -1,0 +1,12 @@
+name: Idea
+description: Suggest an improvement to the template
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes: { label: Problem, description: "What goes wrong today, for people or agents?" }
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: Proposed change, description: "Keep it simple. What's the smallest version that helps?" }
+    validations: { required: true }

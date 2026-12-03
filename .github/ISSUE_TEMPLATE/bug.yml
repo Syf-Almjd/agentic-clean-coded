@@ -1,0 +1,15 @@
+name: Bug
+description: Something in the template doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "Include the command, the output and any request id." }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What you expected }
+    validations: { required: true }
+  - type: input
+    id: agent
+    attributes: { label: Agent and model, placeholder: "Claude Code / Opus 5.5" }

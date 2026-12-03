@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    groups: { minor-and-patch: { update-types: [minor, patch] } }
+    labels: [1-two-way, dependencies]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    labels: [1-two-way, dependencies]
+  - package-ecosystem: terraform
+    directory: /infra/terraform/envs/dev
+    schedule: { interval: monthly }
+    labels: [2-coordinated, dependencies]
