@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.1.1 — 2026-12-03
+Fixes found by running the full stack in CI for the first time. CI is now green end to end: unit, Postgres integration, contract, Docker stack, Playwright on desktop and mobile, and chaos.
+
+- Service images copy shared packages instead of symlinking them, and a `.dockerignore` keeps builds clean
+- Empty environment variables count as unset, so optional settings like `LEGACY_URL` no longer crash the gateway
+- Hook tests run on Node 22
+- E2E role queries are scoped to main content, because Next.js adds its own hidden alert element
+- Linux visual baselines, plus a `visual-baselines` workflow to refresh them
+- Postgres integration tests now run in CI
+- CI prints every service's logs when the stack fails to start
+
 ## v0.1.0 — 2026-12-03
 First release.
 
