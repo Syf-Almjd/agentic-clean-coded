@@ -21,4 +21,6 @@ jobs:
       - name: Open an issue when anything failed
         if: steps.eval.outcome == 'failure'
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh issue create --label sleep-eval --title "sleep-eval failed $(date +%F)" --body-file "$(ls -t reports/eval-*.md | head -1)"
+        run: |
+          report=$(find reports -maxdepth 1 -name 'eval-*.md' | sort | tail -n 1)   # names sort by date-time
+          gh issue create --label sleep-eval --title "sleep-eval failed $(date +%F)" --body-file "$report"
