@@ -1,6 +1,7 @@
 FROM node:22-alpine AS build
 ARG NEXT_PUBLIC_API_URL=http://localhost:8080
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV CI=true
 RUN npm i -g pnpm@11
 WORKDIR /repo
 COPY . .

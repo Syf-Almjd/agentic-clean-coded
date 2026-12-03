@@ -1,6 +1,7 @@
 # One Dockerfile for every Node service: docker build -f infra/docker/service.Dockerfile --build-arg SERVICE=identity .
 FROM node:22-alpine AS build
 ARG SERVICE
+ENV CI=true
 RUN npm i -g pnpm@11
 WORKDIR /repo
 COPY . .

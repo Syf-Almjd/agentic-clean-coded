@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/*.tsbuildinfo
+.git
+reports
+slop
+research
+apps/mobile
+infra/terraform
+**/.terraform
+.env
