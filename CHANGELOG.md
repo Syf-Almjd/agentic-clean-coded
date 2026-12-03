@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.2.0 — 2026-12-03
+Agents now check versions live and see every PR through CI. The toolchain is on the latest releases. All code-scanning alerts are fixed.
+
+### Agent workflow
+- `/pr-check`: after opening a PR, review it, watch every check with `scripts/pr-watch.sh`, and fix failures at the root on the same branch. Never skip or weaken a check. The watcher waits for the required workflows on the head commit, prints failing job logs as soon as a job fails, and stops when a PR is merged or closed.
+- `make freshness`: compares Node, pnpm, every GitHub Action, actionlint and npm packages with the latest releases, read live. Runs in `/start`, `/ship` and the nightly eval (strict).
+- New hard rules: use current versions checked at the source, a PR is done only when reviewed and green, and every CI job has a timeout.
+
+### Toolchain
+- pnpm 12, Node 26 LTS (`.node-version`), TypeScript 7, Vitest 5, nodemailer 10, OpenTelemetry 0.302, Stryker 10
+- `pnpm/setup` v3 replaces setup-node and action-setup. checkout v7, upload-artifact v7, codeql v4, and latest majors throughout.
+- actionlint 1.7.12 lints every workflow. Every job has a timeout, and stack startup gives up after 3 minutes.
+
+### Security
+- Identity rate-limits login per account (5/min per client IP + email) and per client (20/min), and registration (10/min per IP), with `@fastify/rate-limit`. Counters are per pod: the limit is multiplied by replicas unless you add the Redis store.
+- `TRUST_PROXY` is a hop count or a proxy list. `true` is refused, because it trusts the client-written leftmost `x-forwarded-for` entry. The gateway forwards the IP its ingress saw, not one the client wrote.
+- Identity and notification are no longer published on host ports in compose. The Helm chart gains a NetworkPolicy (`networkPolicy.allowFrom`): only the gateway reaches identity, only identity reaches notification.
+- Notification renders templates through an explicit switch. Request input never selects a function.
+- service-kit keeps 4xx statuses from framework and plugin errors instead of returning 500. Only Fastify's own `FST_` messages are shown; other 4xx messages are replaced.
+
+### Fixes
+- Fastify `LogController` replaces the deprecated `requestIdLogLabel`, with a test proving logs carry request IDs
+- Superseded PR #1 closed. The risk-label check skips draft PRs.
+- `pr-watch` stops if a required workflow hasn't started 3 minutes after a push, instead of waiting for the full timeout
+
 ## v0.1.1 — 2026-12-03
 Fixes found by running the full stack in CI for the first time. CI is now green end to end: unit, Postgres integration, contract, Docker stack, Playwright on desktop and mobile, and chaos.
 
