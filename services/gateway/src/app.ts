@@ -1,11 +1,11 @@
 import { createService } from "@app/service-kit";
 
-export type Upstreams = { routes: Record<string, string>; legacy?: string; webOrigin: string; fetch?: typeof fetch };
+export type Upstreams = { routes: Record<string, string>; legacy?: string; webOrigin: string; fetch?: typeof fetch; trustProxy?: number | string[] };
 
 const HOP = new Set(["host", "connection", "content-length", "transfer-encoding"]);
 
-export function buildApp({ routes, legacy, webOrigin, fetch: f = fetch }: Upstreams) {
-  const app = createService({ name: "gateway" });
+export function buildApp({ routes, legacy, webOrigin, fetch: f = fetch, trustProxy }: Upstreams) {
+  const app = createService({ name: "gateway", ...(trustProxy !== undefined && { trustProxy }) });
 
   app.addHook("onRequest", async (req, reply) => {
     reply.header("access-control-allow-origin", webOrigin);

@@ -79,4 +79,13 @@ describe("identity", () => {
     expect(codes.slice(0, 10).every((c) => c === 201)).toBe(true);
     expect(codes[10]).toBe(429);
   });
+
+  it("also limits login per client across accounts, so one IP can't spray many accounts", async () => {
+    const codes = [];
+    for (let i = 0; i < 21; i++) {
+      codes.push((await app.inject({ method: "POST", url: "/login", payload: { email: `x${i}@example.com`, password: "wrong-pass" } })).statusCode);
+    }
+    expect(codes.slice(0, 20).every((c) => c === 401)).toBe(true);
+    expect(codes[20]).toBe(429);
+  });
 });

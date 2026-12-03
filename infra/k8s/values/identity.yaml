@@ -1,5 +1,6 @@
 name: identity
 port: 4001
-env: { NOTIFICATION_URL: http://notification, TRUST_PROXY: "true" }  # reachable only via the gateway
+env: { NOTIFICATION_URL: http://notification, TRUST_PROXY: "1" }  # one hop: the gateway
+networkPolicy: { allowFrom: [gateway] }   # enforces "only the gateway reaches identity"
 secretEnv: [DATABASE_URL, JWT_SECRET]
 migrations: { enabled: true }

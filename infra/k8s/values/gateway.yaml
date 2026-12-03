@@ -1,4 +1,4 @@
 name: gateway
 port: 8080
-env: { IDENTITY_URL: http://identity, NOTIFICATION_URL: http://notification, TRUST_PROXY: "true" }  # behind the ingress
+env: { IDENTITY_URL: http://identity, NOTIFICATION_URL: http://notification, TRUST_PROXY: "1" }  # one hop: the ingress
 ingress: { enabled: true, host: api.example.com }

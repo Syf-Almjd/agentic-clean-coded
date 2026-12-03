@@ -14,8 +14,9 @@ const cfg = loadConfig(z.object({
   DATABASE_URL: z.string(),
   JWT_SECRET: z.string().min(8),
   NOTIFICATION_URL: z.url(),
-  RATE_LIMIT_LOGIN_PER_MIN: z.coerce.number().int().positive().default(5),
-  RATE_LIMIT_REGISTER_PER_MIN: z.coerce.number().int().positive().default(10),
+  RATE_LIMIT_LOGIN_PER_ACCOUNT: z.coerce.number().int().positive().default(5),
+  RATE_LIMIT_LOGIN_PER_CLIENT: z.coerce.number().int().positive().default(20),
+  RATE_LIMIT_REGISTER_PER_CLIENT: z.coerce.number().int().positive().default(10),
 }));
 
 const pool = new pg.Pool({ connectionString: cfg.DATABASE_URL });
@@ -31,7 +32,11 @@ const app = buildApp({
   users: new PgUserRepo(pool),
   notify: httpNotifier(cfg.NOTIFICATION_URL),
   jwtSecret: cfg.JWT_SECRET,
-  limits: { loginPerMinute: cfg.RATE_LIMIT_LOGIN_PER_MIN, registerPerMinute: cfg.RATE_LIMIT_REGISTER_PER_MIN },
+  limits: {
+    loginPerAccount: cfg.RATE_LIMIT_LOGIN_PER_ACCOUNT,
+    loginPerClient: cfg.RATE_LIMIT_LOGIN_PER_CLIENT,
+    registerPerClient: cfg.RATE_LIMIT_REGISTER_PER_CLIENT,
+  },
   ready: async () => (await pool.query("SELECT 1")).rowCount === 1,
 });
 await app.listen({ port: cfg.PORT, host: "0.0.0.0" });

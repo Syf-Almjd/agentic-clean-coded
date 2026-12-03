@@ -46,4 +46,12 @@ describe("gateway", () => {
     await app.inject({ method: "POST", url: "/identity/login", payload: {}, headers: { "x-forwarded-for": "6.6.6.6" }, remoteAddress: "10.0.0.7" });
     expect((f.mock.calls[0]![1]!.headers as Record<string, string>)["x-forwarded-for"]).toBe("10.0.0.7");
   });
+
+  it("behind one ingress hop, forwards the IP the ingress saw, not the client's forged leftmost entry", async () => {
+    const f = vi.fn<typeof fetch>().mockResolvedValue(ok({}));
+    const app = buildApp({ routes: { identity: "http://identity" }, webOrigin: "*", fetch: f, trustProxy: 1 });
+    // client sent "6.6.6.6", the ingress (10.0.0.2) appended the real client 203.0.113.9
+    await app.inject({ method: "POST", url: "/identity/login", payload: {}, remoteAddress: "10.0.0.2", headers: { "x-forwarded-for": "6.6.6.6, 203.0.113.9" } });
+    expect((f.mock.calls[0]![1]!.headers as Record<string, string>)["x-forwarded-for"]).toBe("203.0.113.9");
+  });
 });

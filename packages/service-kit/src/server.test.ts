@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { z } from "zod";
-import { createService, HttpError } from "./server.js";
+import { createService, HttpError, parseTrustProxy } from "./server.js";
 
 describe("createService", () => {
   const app = createService({ name: "t" });
@@ -41,5 +41,22 @@ describe("createService", () => {
     const r = await app.inject({ method: "POST", url: "/zod", payload: "x".repeat(2_000_000), headers: { "content-type": "application/json" } });
     expect(r.statusCode).toBe(413);
     expect(r.json().error.code).toBe("fst_err_ctp_body_too_large");
+  });
+
+  it("hides messages of non-Fastify 4xx errors", async () => {
+    const leaky = createService({ name: "t" });
+    leaky.get("/leak", async () => { throw Object.assign(new Error("upstream http://10.0.0.5/internal said 404"), { statusCode: 404 }); });
+    const r = await leaky.inject({ url: "/leak" });
+    expect(r.statusCode).toBe(404);
+    expect(r.json().error).toMatchObject({ code: "client_error", message: "Request rejected" });
+  });
+});
+
+describe("parseTrustProxy", () => {
+  it.each([[undefined, false], ["", false], ["false", false], ["1", 1], ["10.0.0.0/8, 10.1.0.0/16", ["10.0.0.0/8", "10.1.0.0/16"]]])("%s", (v, want) => {
+    expect(parseTrustProxy(v)).toEqual(want);
+  });
+  it("refuses true, which trusts client-written headers", () => {
+    expect(() => parseTrustProxy("true")).toThrow(/hop count/);
   });
 });

@@ -4,7 +4,7 @@ import { registerRoutes } from "./http/routes.js";
 import { scryptHasher } from "./infrastructure/scrypt-hasher.js";
 import { jwtTokens } from "./infrastructure/jwt-tokens.js";
 import type { Notifier, PasswordHasher, UserRepo } from "./application/ports.js";
-import type { Limits } from "./http/routes.js";
+import type { Limits } from "./http/rate-limits.js";
 
 export type { Notifier } from "./application/ports.js";
 export type Deps = { users: UserRepo; notify: Notifier; jwtSecret: string; hasher?: PasswordHasher; limits?: Limits; ready?: () => Promise<boolean> };
