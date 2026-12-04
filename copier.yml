@@ -3,7 +3,7 @@
 _subdirectory: .
 _answers_file: .copier-answers.yml
 _exclude: [".git", "node_modules", "reports/*", "work/claims/[!_]*", "work/handoffs/[!_]*", "copier.yml"]
-_skip_if_exists: ["docs/lessons.md", "docs/specs/*", "docs/decisions/0*", "ownership.yml", "research/[0-9]*"]
+_skip_if_exists: ["docs/lessons.md", "docs/specs/*", "docs/decisions/0*", "ownership.yml", "research/[0-9]*", ".arch-baseline.json", ".agentic.json"]
 project_name:
   type: str
   help: Project name

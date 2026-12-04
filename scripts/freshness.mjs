@@ -34,38 +34,47 @@ const ghHeaders = ghToken ? { authorization: `Bearer ${ghToken}` } : {};
 try {
   const lts = (await json("https://nodejs.org/dist/index.json")).find((r) => r.lts).version.slice(1);
   if (existsSync(".node-version")) add("runtime", "node", readFileSync(".node-version", "utf8").trim(), lts, ".node-version");
-  for (const f of readdirSync("infra/docker").filter((f) => f.endsWith("Dockerfile"))) {
-    const m = readFileSync(`infra/docker/${f}`, "utf8").match(/FROM node:(\d+)/);
-    if (m) add("runtime", "node image", m[1], lts, `infra/docker/${f}`);
+  if (existsSync("infra/docker")) {
+    for (const f of readdirSync("infra/docker").filter((f) => f.endsWith("Dockerfile"))) {
+      const m = readFileSync(`infra/docker/${f}`, "utf8").match(/FROM node:(\d+)/);
+      if (m) add("runtime", "node image", m[1], lts, `infra/docker/${f}`);
+    }
   }
 } catch (e) { add("runtime", "node", "?", null, String(e.message)); }
 
 // pnpm: packageManager vs npm registry
-try {
-  const pinned = JSON.parse(readFileSync("package.json", "utf8")).packageManager?.split("@")[1];
-  add("tool", "pnpm", pinned, (await json("https://registry.npmjs.org/pnpm/latest")).version, "package.json packageManager");
-} catch (e) { add("tool", "pnpm", "?", null, String(e.message)); }
+if (existsSync("package.json")) {
+  try {
+    const pinned = JSON.parse(readFileSync("package.json", "utf8")).packageManager?.split("@")[1];
+    if (pinned) add("tool", "pnpm", pinned, (await json("https://registry.npmjs.org/pnpm/latest")).version, "package.json packageManager");
+  } catch (e) { add("tool", "pnpm", "?", null, String(e.message)); }
+}
 
-// GitHub Actions: highest vN tag per action
+// GitHub Actions: highest vN tag per action (keyed by repo@pin so stale pins in earlier files are never hidden)
 const uses = new Map();
-for (const f of readdirSync(".github/workflows")) {
-  for (const m of readFileSync(`.github/workflows/${f}`, "utf8").matchAll(/uses:\s*([\w.-]+\/[\w.-]+)(?:\/[\w./-]+)?@(v\d+)/g)) {
-    uses.set(m[1], { pinned: m[2], file: f });
+for (const dir of [".github/workflows", "scripts/templates/adopt"]) {
+  if (!existsSync(dir)) continue;
+  for (const f of readdirSync(dir).filter((f) => f.endsWith(".yml") || f.endsWith(".yaml"))) {
+    for (const m of readFileSync(`${dir}/${f}`, "utf8").matchAll(/uses:\s*([\w.-]+\/[\w.-]+)(?:\/[\w./-]+)?@(v\d+)/g)) {
+      uses.set(`${m[1]}@${m[2]}`, { repo: m[1], pinned: m[2], file: `${dir}/${f}` });
+    }
   }
 }
-await Promise.all([...uses].map(async ([repo, { pinned, file }]) => {
+await Promise.all([...uses.values()].map(async ({ repo, pinned, file }) => {
   try {
     const refs = await json(`https://api.github.com/repos/${repo}/git/matching-refs/tags/v`, ghHeaders);
     const top = Math.max(...refs.map((r) => Number(r.ref.match(/tags\/v(\d+)/)?.[1] ?? 0)));
-    add("action", repo, pinned, `v${top}`, `.github/workflows/${file}`);
+    add("action", repo, pinned, `v${top}`, file);
   } catch (e) { add("action", repo, pinned, null, String(e.message)); }
 }));
 
 // Pinned tool images in workflows, e.g. rhysd/actionlint:1.7.12 (exact pins: any newer release counts)
-for (const f of readdirSync(".github/workflows")) {
-  for (const m of readFileSync(`.github/workflows/${f}`, "utf8").matchAll(/rhysd\/actionlint:(\d+\.\d+\.\d+)/g)) {
-    try { add("tool", "actionlint", m[1], (await json("https://api.github.com/repos/rhysd/actionlint/releases/latest", ghHeaders)).tag_name, `.github/workflows/${f}`, true); }
-    catch (e) { add("tool", "actionlint", m[1], null, String(e.message)); }
+if (existsSync(".github/workflows")) {
+  for (const f of readdirSync(".github/workflows")) {
+    for (const m of readFileSync(`.github/workflows/${f}`, "utf8").matchAll(/rhysd\/actionlint:(\d+\.\d+\.\d+)/g)) {
+      try { add("tool", "actionlint", m[1], (await json("https://api.github.com/repos/rhysd/actionlint/releases/latest", ghHeaders)).tag_name, `.github/workflows/${f}`, true); }
+      catch (e) { add("tool", "actionlint", m[1], null, String(e.message)); }
+    }
   }
 }
 

@@ -10,6 +10,9 @@ Each service owns its data. Services talk only through `packages/contracts` (Zod
 ## Clean architecture: dependencies point inward
 `make arch-check` enforces every rule below. CI fails on any break.
 
+### Existing codebases (baseline & ratchet)
+Repos adopting this workflow in place (`docs/adopting-existing-code.md`) record existing violations in `.arch-baseline.json` via `node scripts/arch-check.mjs --write-baseline`. Grandfathered files stay green as long as they don't grow or add violations; new files are enforced strictly. Use `--changed origin/main` to check only files touched on a branch.
+
 ### Services
 | Layer | Folder | Holds | May import |
 |---|---|---|---|

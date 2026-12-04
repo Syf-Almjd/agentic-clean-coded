@@ -49,7 +49,9 @@ claude
 > /start
 ```
 
-Already have a messy project? Copy it into [`slop/`](slop/) and run **`/unslop`**. Agents move it into this structure piece by piece, and snapshot tests prove nothing changed.
+**Already have an existing project?** You have two options ([docs/adopting-existing-code.md](docs/adopting-existing-code.md)):
+- **Keep your repo and use this moving forward (no rewrite):** run `scripts/adopt.sh /path/to/your-repo` (or `make adopt dir=../your-repo`), then open your agent and run **`/adopt`**. Existing code is grandfathered in `.arch-baseline.json`; new code follows the rules from day 1.
+- **Migrate an old app into this full template:** copy it into [`slop/`](slop/) and run **`/unslop`**. Agents move it piece by piece, and snapshot tests prove nothing changed.
 
 ## How it works
 
@@ -76,7 +78,8 @@ The main agent **orchestrates and never writes feature code**. It splits work by
 | `/review` | Reviewer, blind evaluator and spec auditor. Failures go back to the owner. |
 | `/ship` | Runs every check, picks the risk label, opens the PR. Never merges. |
 | `/sleep-eval` | Full unattended run: build, unit, contract, E2E, visual, chaos and mutation tests. Writes one report. |
-| `/unslop` | Adopts an existing codebase without changing its behaviour |
+| `/adopt` | Onboards an existing repo in place (moving forward) without rewriting current code |
+| `/unslop` | Adopts an existing codebase from `slop/` into the template without changing its behaviour |
 | `/claim` · `/handoff` · `/lesson` | Coordination between people and agents |
 
 ## Five PR risk labels
@@ -121,7 +124,7 @@ The web app uses **routes → features (view-model hooks + views) → lib/api**.
 
 **For agents**
 - [`AGENTS.md`](AGENTS.md): one entry point for every agent and model
-- 11 slash commands, 9 specialised subagents
+- 13 slash commands, 9 specialised subagents
 - Safety hooks with their own tests
 - Lane ownership, claims, handoffs and budgets
 - Lessons log that turns into lint rules
@@ -149,6 +152,7 @@ make dev          full stack locally                 make eval         everythin
 make test         build, typecheck, unit tests       make arch-check   architecture and file size limits
 make contract     regenerate OpenAPI, contract tests make docs-check   doc budgets, links, stale handoffs
 make logs id=…    one request across all services    make new-service  scaffold a layered service
+make adopt dir=…  overlay harness on existing repo   make pr-watch     watch PR checks, print failing logs
 ```
 
 ## Docs
