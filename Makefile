@@ -1,7 +1,7 @@
 # One command surface for people and agents. `make help` lists everything.
 DC := docker compose -f infra/docker/compose.yml
 .DEFAULT_GOAL := help
-.PHONY: help doctor install dev dev-legacy down logs test contract e2e mutation chaos eval docs-check claim new-service mobile-client pr-type hooks-test arch-check freshness pr-watch
+.PHONY: help doctor install dev dev-legacy down logs test contract e2e mutation chaos eval docs-check claim new-service mobile-client pr-type hooks-test scripts-test arch-check freshness pr-watch adopt
 
 help:            ## list commands
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -17,8 +17,8 @@ down:            ## stop the stack (keeps data)
 	$(DC) --profile legacy down
 logs:            ## all logs for one request: make logs id=<request-id>
 	@scripts/logs.sh $(id)
-test:            ## build, typecheck, unit + integration tests, hook tests
-	pnpm turbo run build typecheck && pnpm turbo run test --filter './packages/*' --filter './services/*' && node --test .claude/hooks/hooks.test.mjs && node scripts/arch-check.mjs
+test:            ## build, typecheck, unit + integration tests, hook and script tests
+	pnpm turbo run build typecheck && pnpm turbo run test --filter './packages/*' --filter './services/*' && node --test .claude/hooks/hooks.test.mjs && node --test scripts/scripts.test.mjs && node scripts/arch-check.mjs
 contract:        ## regenerate openapi.json and run contract tests
 	pnpm run contract
 e2e:             ## Playwright against the running stack (make dev first)
@@ -39,6 +39,10 @@ pr-watch:        ## wait for this branch's PR checks, print failing logs
 	@scripts/pr-watch.sh $(pr)
 hooks-test:      ## test the agent safety hooks
 	node --test .claude/hooks/hooks.test.mjs
+scripts-test:    ## test repo scripts (arch-check, adopt, docs-check, pr-type-detect)
+	node --test scripts/scripts.test.mjs
+adopt:           ## overlay the harness onto an existing repo: make adopt dir=../my-app
+	@scripts/adopt.sh $(dir)
 claim:           ## claim a task: make claim task=012-login lane=identity [budget=4]
 	@scripts/claim.sh $(task) $(lane) $(budget)
 new-service:     ## scaffold a service: make new-service name=billing port=4003

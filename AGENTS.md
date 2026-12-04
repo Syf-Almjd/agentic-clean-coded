@@ -20,6 +20,7 @@ Every agent (Claude, Codex, Cursor, any model) reads this first. Keep it under 1
 | Ship | `/ship` | orchestrator | PR with a type label from `docs/pr-types.md` |
 | See it through | `/pr-check` | orchestrator + lane owners | PR reviewed, every CI check green. Failures fixed at the root, not skipped. |
 | Night run | `/sleep-eval` | anyone | `reports/eval-<date>.md` |
+| Adopt in place | `/adopt` | orchestrator | `AGENTS.md`, `ownership.yml`, `.arch-baseline.json` (existing repo, moving forward) |
 | Adopt old code | `/unslop` | archaeologist + migrators | old project moved into the template, behaviour unchanged |
 
 The main agent **orchestrates and does not write feature code**. It delegates to subagents in `.claude/agents/`, one per service or app, and runs them in parallel where they touch different folders.
@@ -49,6 +50,7 @@ make contract      # contract tests + regenerate openapi
 make e2e           # Playwright
 make eval          # everything sleep-eval runs
 make new-service name=billing
+make adopt dir=../my-app   # overlay harness onto an existing repo (moving forward)
 make claim task=012-login lane=identity
 make docs-check    # line budgets, stale docs, broken links
 make arch-check    # clean architecture layers and file size limits

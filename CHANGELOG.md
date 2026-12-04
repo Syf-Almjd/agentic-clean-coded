@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.3.0 — 2026-12-04
+Use the agent workflow in a repository you already have, without rewriting it.
+
+### Adopt in place
+- `scripts/adopt.sh <dir>` (or `make adopt dir=…`) copies the harness into an existing repo. It never overwrites your files unless you pass `--force`. `--dry-run` previews.
+- `/adopt` maps your folders, commands and lanes, and records where new code goes.
+- `.arch-baseline.json` grandfathers existing violations. Grandfathered files may not grow; new code is checked strictly. `arch-check --changed <ref>` checks only your branch.
+- A standalone `agentic-checks` workflow runs the harness checks and the PR risk label.
+
+### Checks
+- `arch-check` rejects `console.*` in service layers, covers JavaScript, Python and Go line limits, and reads `.agentic.json`.
+- `docs-check` now fails on broken links (it only printed them before).
+- `pr-type-detect` recognises tests in more languages and a root `migrations/` folder.
+- Script tests run in `make test`, CI and the nightly eval.
+
+### Fixes
+- Ownership lanes match whole path segments: a lane for `src/api` no longer allows `src/api-v2`.
+- The handoff reminder fires for code in any folder, not only `apps/`, `services/`, `packages/` and `infra/`.
+- `freshness` no longer lets one workflow's pin hide an older pin of the same action.
+- New services are scaffolded with current dependency versions.
+- Hook tests use their own lane fixture, so they pass in a repo with different lanes.
+
 ## v0.2.0 — 2026-12-03
 Agents now check versions live and see every PR through CI. The toolchain is on the latest releases. All code-scanning alerts are fixed.
 

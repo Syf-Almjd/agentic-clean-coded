@@ -24,6 +24,7 @@ make dev        # postgres, mailpit, jaeger, all services, web
 | Visual | `tests/e2e/*.visual.spec.ts` | `make e2e` | any UI change |
 | Mutation | Stryker per service | `make mutation` | nightly; score ≥ 60% |
 | Chaos | `scripts/chaos.sh` | `make chaos` | nightly |
+| Hook & script | `.claude/hooks/`, `scripts/` | `make hooks-test scripts-test` | any hook or script change |
 
 Visual baselines are Linux screenshots made in CI. After an intended UI change: `gh workflow run visual-baselines`, then `gh run download -n visual-baselines -D tests/e2e` and commit them.
 
@@ -39,4 +40,5 @@ Visual baselines are Linux screenshots made in CI. After an intended UI change: 
 
 ## Adding things
 - New service: `make new-service name=billing`, then add it to `ownership.yml` and `infra/docker/compose.yml`.
+- Existing repo (moving forward): `make adopt dir=../my-app`, then `/adopt` inside that repo. Refresh architecture baseline with `node scripts/arch-check.mjs --write-baseline` (or scope with `--changed origin/main`).
 - New endpoint: schema in `packages/contracts` → `make contract` → implement → tests.

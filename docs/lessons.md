@@ -14,3 +14,6 @@ This file merges with `merge=union`, so parallel PRs don't conflict. Append only
 - 2026-12-03 [ci] `docker compose up --wait` hung for an hour on a crash-looping container → always set `--wait-timeout` and job `timeout-minutes` (seen: 1)
 - 2026-12-03 [scripts] Editing a long-running bash script corrupted the copy already running (bash reads lazily) → wrap the body in `main() { ... }; main "$@"` (seen: 1)
 - 2026-12-03 [ci] pr-watch said green while only an instantly-skipped workflow had run, and a fix was pushed to an already-merged PR → wait for the required workflows on the head commit, and check the PR is still open before pushing (seen: 1)
+- 2026-12-04 [tests] `node --test` spawned inside `node --test` exits 0 even when it fails → delete `NODE_TEST_CONTEXT` from the child env (seen: 1)
+- 2026-12-04 [scripts] `printf "%s" "a\n"` writes a literal backslash-n into the file → use `$'a\n'` and assert the file's exact content (seen: 1)
+- 2026-12-04 [scripts] A check that swallows a failed `git diff` passes with nothing checked → exit non-zero when the input can't be computed (seen: 1)

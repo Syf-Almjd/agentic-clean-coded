@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, cpSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -11,7 +11,8 @@ const hooks = new URL(".", import.meta.url).pathname;
 function repo({ claim } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "hooks-"));
   spawnSync("git", ["init", "-q", "-b", "sam/012-login"], { cwd: dir });
-  cpSync(join(hooks, "../../ownership.yml"), join(dir, "ownership.yml"));
+  // A fixture, not the project's file: these tests also run in adopted repos with other lanes.
+  writeFileSync(join(dir, "ownership.yml"), "shared: [work/, docs/lessons.md]\nlanes:\n  identity: [services/identity/]\n");
   mkdirSync(join(dir, "work/claims"), { recursive: true });
   if (claim) writeFileSync(join(dir, "work/claims/012-login.md"), claim);
   return dir;
@@ -60,15 +61,28 @@ test("ownership allows anything when the branch holds no claim", () => {
 test("ownership keeps a claimed agent inside its lane plus shared paths", () => {
   const dir = repo({ claim: "Lane: identity\nBranch: sam/012-login\n" });
   assert.equal(run("ownership-check.mjs", dir, { file_path: join(dir, "services/identity/src/a.ts") }), 0);
+  assert.equal(run("ownership-check.mjs", dir, { file_path: "services/identity/src/a.ts" }), 0);
   assert.equal(run("ownership-check.mjs", dir, { file_path: join(dir, "docs/lessons.md") }), 0);
   assert.equal(run("ownership-check.mjs", dir, { file_path: join(dir, "services/gateway/src/a.ts") }), 2);
 });
 
+test("ownership enforces path boundaries so src/api does not match src/api-v2", () => {
+  const dir = repo({ claim: "Lane: api\nBranch: sam/012-login\n" });
+  writeFileSync(join(dir, "ownership.yml"), "shared: [work/]\nlanes:\n  api: [src/api]\n");
+  assert.equal(run("ownership-check.mjs", dir, { file_path: join(dir, "src/api/index.ts") }), 0);
+  assert.equal(run("ownership-check.mjs", dir, { file_path: "src/api/handler.ts" }), 0);
+  assert.equal(run("ownership-check.mjs", dir, { file_path: join(dir, "src/api-v2/index.ts") }), 2);
+  assert.equal(run("ownership-check.mjs", dir, { file_path: "src/api-v2/handler.ts" }), 2);
+});
+
 test("stop reminder fires once when code changed without a handoff", () => {
   const dir = repo();
-  mkdirSync(join(dir, "services/x"), { recursive: true });
-  writeFileSync(join(dir, "services/x/a.ts"), "x");
+  mkdirSync(join(dir, "docs"), { recursive: true });
+  writeFileSync(join(dir, "docs/notes.md"), "doc only");
   const go = (extra = {}) => spawnSync("node", [join(hooks, "stop-reminder.mjs")], { input: JSON.stringify(extra), env: { ...process.env, CLAUDE_PROJECT_DIR: dir } }).stdout.toString();
+  assert.equal(go(), ""); // docs alone do not trigger
+  mkdirSync(join(dir, "src"), { recursive: true });
+  writeFileSync(join(dir, "src/app.ts"), "x");
   assert.match(go(), /"decision":"block"/);
   assert.equal(go({ stop_hook_active: true }), ""); // never loops
   mkdirSync(join(dir, "work/handoffs"), { recursive: true });

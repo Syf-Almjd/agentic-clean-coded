@@ -8,6 +8,7 @@ if (claims.length === 0) process.exit(0); // no claim = solo mode, nothing to en
 const path = rel(file);
 const { shared, lanes } = ownership();
 const allowed = [...shared, ...claims.flatMap((c) => lanes[c.lane] ?? [])];
-if (!allowed.some((p) => path === p || path.startsWith(p))) {
+const matches = (p) => path === p || path.startsWith(p.endsWith("/") ? p : `${p}/`);
+if (!allowed.some(matches)) {
   block(`Blocked by hard rule 2: ${path} is outside your lane(s) ${claims.map((c) => c.lane).join(", ")}. Report it to the orchestrator instead.`);
 }
