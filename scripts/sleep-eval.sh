@@ -14,6 +14,7 @@ wait_up() { for _ in $(seq 1 90); do curl -sf http://localhost:8080/health >/dev
 
 step doctor        scripts/doctor.sh
 step hooks         node --test .claude/hooks/hooks.test.mjs
+step scripts       node --test scripts/scripts.test.mjs
 step docs          scripts/docs-check.sh
 step architecture  node scripts/arch-check.mjs
 step freshness     node scripts/freshness.mjs --strict

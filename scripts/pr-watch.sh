@@ -2,7 +2,7 @@
 # Waits for every check on a PR, then prints the failing job logs so the agent can fix them.
 # Usage: scripts/pr-watch.sh [pr-number]   (default: PR of the current branch)
 # Exit: 0 all green · 1 a check failed · 2 timed out or stuck · 3 could not read GitHub · 4 PR merged or closed meanwhile
-# REQUIRED_WORKFLOWS (default "ci"): workflows that must have run on the head commit before green counts.
+# REQUIRED_WORKFLOWS (default "ci", or "agentic-checks" where there is no ci): workflows that must have run on the head commit before green counts.
 set -uo pipefail
 # Everything runs inside main, so bash parses the whole file before running.
 # Editing this script while a watch is in progress can't corrupt the running copy.
@@ -12,6 +12,9 @@ main() {
   limit=${MAX_MINUTES:-45}; max=$((limit * 60)); waited=0; since_push=0
   grace=${START_GRACE_SECONDS:-180}   # a required workflow that has not started by then never will (path filter, typo, disabled)
   sha=$(gh pr view "$pr" --json headRefOid --jq .headRefOid) || exit 3
+  # A repo adopted in place may have no "ci" workflow: fall back to the harness's own.
+  default_required=ci
+  grep -qsE '^name: *ci *$' .github/workflows/*.yml || { [ -f .github/workflows/agentic-checks.yml ] && default_required=agentic-checks; }
   echo "Watching PR #$pr at ${sha:0:7} (limit $limit min)"
 
   while :; do
@@ -23,7 +26,7 @@ main() {
     # Checks alone are not enough: right after a push only fast checks (or instantly skipped workflows) are listed.
     runs=$(gh run list --commit "$sha" --json status,workflowName 2>&1) || { echo "gh run list failed: $runs"; exit 3; }
     missing=""
-    for w in ${REQUIRED_WORKFLOWS:-ci}; do jq -e --arg w "$w" 'any(.workflowName == $w)' <<< "$runs" >/dev/null || missing="$missing $w"; done
+    for w in ${REQUIRED_WORKFLOWS:-$default_required}; do jq -e --arg w "$w" 'any(.workflowName == $w)' <<< "$runs" >/dev/null || missing="$missing $w"; done
     if [ -n "$missing" ] && [ "$since_push" -ge "$grace" ]; then
       echo "STUCK: no run of required workflow(s)$missing on ${sha:0:7} after ${grace}s."
       echo "Check its 'on:' triggers and path filters, or set REQUIRED_WORKFLOWS."; exit 2

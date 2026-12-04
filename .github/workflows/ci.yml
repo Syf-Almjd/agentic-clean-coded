@@ -36,6 +36,7 @@ jobs:
       - run: pnpm --filter legacy-tests test
       - run: git diff --exit-code packages/contracts/openapi.json || (echo "openapi.json is stale. Run make contract." && exit 1)
       - run: node --test .claude/hooks/hooks.test.mjs
+      - run: node --test scripts/scripts.test.mjs
       - run: scripts/docs-check.sh
       - run: node scripts/arch-check.mjs
 
