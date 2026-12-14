@@ -10,6 +10,8 @@
   <a href="https://github.com/Syf-Almjd/agentic-clean-coded/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Syf-Almjd/agentic-clean-coded/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/Syf-Almjd/agentic-clean-coded/releases"><img alt="Release" src="https://img.shields.io/github/v/release/Syf-Almjd/agentic-clean-coded?color=3fb950"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <a href="https://github.com/Syf-Almjd/agentic-clean-coded/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/Syf-Almjd/agentic-clean-coded"></a>
+  <a href="https://github.com/Syf-Almjd/agentic-clean-coded/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/Syf-Almjd/agentic-clean-coded?style=flat"></a>
   <img alt="Works with Claude Code, Codex, Cursor" src="https://img.shields.io/badge/agents-Claude%20%C2%B7%20Codex%20%C2%B7%20Cursor-8b949e">
   <img alt="TypeScript, Flutter, Terraform" src="https://img.shields.io/badge/stack-TypeScript%20%C2%B7%20Flutter%20%C2%B7%20Terraform-8b949e">
 </p>
@@ -110,12 +112,28 @@ slop/          your old code, waiting to be adopted
 
 Every service follows the same clean architecture, and `make arch-check` fails CI when a dependency points the wrong way:
 
-```
-http  ──►  application (use cases + ports)  ──►  domain (pure rules)
-infrastructure (db, smtp, http clients) ──implements──► ports
+```mermaid
+flowchart LR
+    HTTP["http<br/>routes, validation"] --> APP["application<br/>use cases + ports"]
+    APP --> DOM["domain<br/>pure rules"]
+    INFRA["infrastructure<br/>db, smtp, http clients"] -. implements .-> APP
 ```
 
 The web app uses **routes → features (view-model hooks + views) → lib/api**. The mobile app uses **MVVM**. [`services/identity`](services/identity) is the reference implementation. Full rules, including the seven **keep it simple** rules: [docs/architecture.md](docs/architecture.md).
+
+## Tech stack
+
+| Area | Technology |
+|---|---|
+| Web app | Next.js, React, TypeScript |
+| Mobile app | Flutter (MVVM) |
+| Services | TypeScript on Node.js (Fastify rate limiting, `pg`, `jose`), Zod contracts, OpenAPI generation |
+| Monorepo tooling | pnpm workspaces, Turborepo, Copier (project generation) |
+| Testing | Vitest, Playwright (E2E and visual), contract tests, Stryker (mutation), chaos scripts |
+| Infrastructure | Docker Compose, Kubernetes (one Helm chart), Terraform on AWS (VPC, EKS, RDS, ECR) |
+| Observability | OpenTelemetry tracing, request IDs, Jaeger and Mailpit in the local stack |
+| CI | GitHub Actions (CI, CodeQL, PR previews, nightly eval, template sync, visual baselines) |
+| Agent harness | `AGENTS.md`, Claude Code slash commands and subagents, safety hooks, MCP config |
 
 ## What's in the box
 
@@ -178,3 +196,7 @@ Issues and PRs are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md). Every PR ne
 ## License
 
 [MIT](LICENSE)
+
+## Author
+
+Built by **Saif Almajd**, full-stack and AI engineer. GitHub: [@Syf-Almjd](https://github.com/Syf-Almjd).
