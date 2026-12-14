@@ -197,6 +197,13 @@ Issues and PRs are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md). Every PR ne
 
 [MIT](LICENSE)
 
+## More projects
+
+- [Ravel](https://github.com/Syf-Almjd/Ravel): zero-trust security gateway for LLM agents
+- [flutter_clean_coded](https://github.com/Syf-Almjd/flutter_clean_coded): feature-first Clean Architecture starter
+- [dart_secure](https://github.com/Syf-Almjd/dart_secure): Flutter security toolkit on pub.dev
+- [uiflow](https://github.com/Syf-Almjd/uiflow): Flutter UI toolkit on pub.dev
+
 ## Author
 
 Built by **Saif Almajd**, full-stack and AI engineer. GitHub: [@Syf-Almjd](https://github.com/Syf-Almjd).
