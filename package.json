@@ -13,7 +13,7 @@
     "contract": "pnpm --filter @app/contracts run openapi && pnpm --filter contract-tests test"
   },
   "devDependencies": {
-    "turbo": "^2.11.13",
+    "turbo": "^2.11.14",
     "typescript": "^7.0.2"
   }
 }
