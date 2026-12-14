@@ -1,26 +1,10 @@
-<p align="center">
-  <img src=".github/assets/banner.svg" alt="agentic-clean-coded: the monorepo template where people and AI agents ship together" width="100%">
-</p>
 
-<p align="center">
-  <a href="https://github.com/Syf-Almjd/agentic-clean-coded/generate"><img alt="Use this template" src="https://img.shields.io/badge/Use%20this-template-3fb950?style=for-the-badge&logo=github"></a>
-</p>
 
-<p align="center">
-  <a href="https://github.com/Syf-Almjd/agentic-clean-coded/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Syf-Almjd/agentic-clean-coded/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/Syf-Almjd/agentic-clean-coded/releases"><img alt="Release" src="https://img.shields.io/github/v/release/Syf-Almjd/agentic-clean-coded?color=3fb950"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
-  <a href="https://github.com/Syf-Almjd/agentic-clean-coded/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/Syf-Almjd/agentic-clean-coded"></a>
-  <a href="https://github.com/Syf-Almjd/agentic-clean-coded/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/Syf-Almjd/agentic-clean-coded?style=flat"></a>
-  <img alt="Works with Claude Code, Codex, Cursor" src="https://img.shields.io/badge/agents-Claude%20%C2%B7%20Codex%20%C2%B7%20Cursor-8b949e">
-  <img alt="TypeScript, Flutter, Terraform" src="https://img.shields.io/badge/stack-TypeScript%20%C2%B7%20Flutter%20%C2%B7%20Terraform-8b949e">
-</p>
+[![](https://github.com/Syf-Almjd/agentic-clean-coded/actions/workflows/ci.yml/badge.svg)](https://github.com/Syf-Almjd/agentic-clean-coded/actions/workflows/ci.yml)
 
 <p align="center">
   <b>Type <code>/start</code>. Answer a few questions. Agents plan, build, test and review. You approve and merge.</b>
 </p>
-
----
 
 ## Why this exists
 
@@ -197,12 +181,11 @@ Issues and PRs are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md). Every PR ne
 
 [MIT](LICENSE)
 
-## More projects
+## Other things I've built
 
-- [Ravel](https://github.com/Syf-Almjd/Ravel): zero-trust security gateway for LLM agents
-- [flutter_clean_coded](https://github.com/Syf-Almjd/flutter_clean_coded): feature-first Clean Architecture starter
-- [dart_secure](https://github.com/Syf-Almjd/dart_secure): Flutter security toolkit on pub.dev
-- [uiflow](https://github.com/Syf-Almjd/uiflow): Flutter UI toolkit on pub.dev
+- [Ravel](https://github.com/Syf-Almjd/Ravel), checks LLM prompts and answers
+- [fde-agent-kit](https://github.com/Syf-Almjd/fde-agent-kit), evals and failure rehearsal for agents
+- [webhook-relay](https://github.com/Syf-Almjd/webhook-relay), SSRF-safe webhook delivery, Spring Boot
 
 ## Author
 
