@@ -1,10 +1,5 @@
-import Link from "next/link";
+import { CyberClashArena } from "@/features/arena/CyberClashArena";
 
 export default function Home() {
-  return (
-    <main>
-      <h1>Welcome</h1>
-      <p><Link href="/register">Create an account</Link></p>
-    </main>
-  );
+  return <CyberClashArena />;
 }
