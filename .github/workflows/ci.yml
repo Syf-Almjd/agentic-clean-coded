@@ -18,27 +18,26 @@ jobs:
 
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: app }
-        ports: ["5432:5432"]
-        options: --health-cmd "pg_isready -U app" --health-interval 2s --health-retries 30
-    env: { DATABASE_URL: "postgres://app:app@localhost:5432/app" }
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/setup@v3          # pnpm from packageManager, Node from .node-version, then install
-        with: { cache: true, require-lockfile: true }
-      - run: pnpm turbo run build typecheck
-      - run: pnpm turbo run test --filter './packages/*' --filter './services/*'
-      - run: pnpm run contract
-      - run: pnpm --filter legacy-tests test
-      - run: git diff --exit-code packages/contracts/openapi.json || (echo "openapi.json is stale. Run make contract." && exit 1)
-      - run: node --test .claude/hooks/hooks.test.mjs
-      - run: node --test scripts/scripts.test.mjs
-      - run: scripts/docs-check.sh
-      - run: node scripts/arch-check.mjs
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .node-version }
+      - run: make check
+
+  integrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .node-version }
+      - name: Verify the official Spec Kit distribution
+        run: |
+          python3 -m venv "$RUNNER_TEMP/kit"
+          source "$RUNNER_TEMP/kit/bin/activate"
+          pip install "git+https://github.com/github/spec-kit.git@v1.5.1"
+          make integration
 
   pr-type:
     if: github.event_name == 'pull_request' && !github.event.pull_request.draft
@@ -55,24 +54,3 @@ jobs:
           types=$(tr ' ' '\n' <<< "$LABELS" | grep -E '^[0-4]-' || true)
           [ "$(grep -c . <<< "$types")" = 1 ] || { echo "Add exactly one label from docs/pr-types.md (found: '${types}')"; exit 1; }
           scripts/pr-type-detect.sh "origin/$BASE" --check "$types"
-
-  e2e:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    needs: checks
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/setup@v3
-        with: { cache: true, require-lockfile: true }
-      - run: pnpm --filter e2e exec playwright install --with-deps chromium
-      - name: Start the stack (prints all logs if anything fails to start)
-        run: |
-          dc="docker compose -f infra/docker/compose.yml"
-          $dc up -d --build --wait --wait-timeout 180 || { $dc ps -a; $dc logs --no-color; exit 1; }
-      - run: pnpm --filter e2e test
-      - run: scripts/chaos.sh
-      - if: failure()
-        run: docker compose -f infra/docker/compose.yml logs --no-color > reports/stack.log
-      - if: always()
-        uses: actions/upload-artifact@v7
-        with: { name: e2e-report, path: reports/ }

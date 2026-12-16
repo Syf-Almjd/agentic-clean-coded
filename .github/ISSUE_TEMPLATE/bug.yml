@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: textarea
     id: what
-    attributes: { label: What happened, description: "Include the command, the output and any request id." }
+    attributes: { label: What happened, description: "Include the command and the redacted output." }
     validations: { required: true }
   - type: textarea
     id: expected

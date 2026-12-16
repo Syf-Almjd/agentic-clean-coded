@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Compares what the repo pins with the latest versions, read live from the source:
-// Node (nodejs.org), pnpm (npm registry), GitHub Actions (GitHub tags), npm dependencies (pnpm outdated).
+// Node (nodejs.org), GitHub Actions (GitHub tags).
 // Usage: node scripts/freshness.mjs [--strict]   --strict exits 1 when anything is behind or could not be checked.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { execSync, spawnSync } from "node:child_process";
+import { execSync } from "node:child_process";
 
 const strict = process.argv.includes("--strict");
 const rows = [];
@@ -30,29 +30,16 @@ const json = async (url, headers = {}) => {
 const ghToken = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? (() => { try { return execSync("gh auth token", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); } catch { return ""; } })();
 const ghHeaders = ghToken ? { authorization: `Bearer ${ghToken}` } : {};
 
-// Node: .node-version and Dockerfiles vs latest LTS
+// Node: .node-version vs latest LTS
 try {
   const lts = (await json("https://nodejs.org/dist/index.json")).find((r) => r.lts).version.slice(1);
   if (existsSync(".node-version")) add("runtime", "node", readFileSync(".node-version", "utf8").trim(), lts, ".node-version");
-  if (existsSync("infra/docker")) {
-    for (const f of readdirSync("infra/docker").filter((f) => f.endsWith("Dockerfile"))) {
-      const m = readFileSync(`infra/docker/${f}`, "utf8").match(/FROM node:(\d+)/);
-      if (m) add("runtime", "node image", m[1], lts, `infra/docker/${f}`);
-    }
-  }
 } catch (e) { add("runtime", "node", "?", null, String(e.message)); }
 
-// pnpm: packageManager vs npm registry
-if (existsSync("package.json")) {
-  try {
-    const pinned = JSON.parse(readFileSync("package.json", "utf8")).packageManager?.split("@")[1];
-    if (pinned) add("tool", "pnpm", pinned, (await json("https://registry.npmjs.org/pnpm/latest")).version, "package.json packageManager");
-  } catch (e) { add("tool", "pnpm", "?", null, String(e.message)); }
-}
 
 // GitHub Actions: highest vN tag per action (keyed by repo@pin so stale pins in earlier files are never hidden)
 const uses = new Map();
-for (const dir of [".github/workflows", "scripts/templates/adopt"]) {
+for (const dir of [".github/workflows"]) {
   if (!existsSync(dir)) continue;
   for (const f of readdirSync(dir).filter((f) => f.endsWith(".yml") || f.endsWith(".yaml"))) {
     for (const m of readFileSync(`${dir}/${f}`, "utf8").matchAll(/uses:\s*([\w.-]+\/[\w.-]+)(?:\/[\w./-]+)?@(v\d+)/g)) {
@@ -76,19 +63,6 @@ if (existsSync(".github/workflows")) {
       catch (e) { add("tool", "actionlint", m[1], null, String(e.message)); }
     }
   }
-}
-
-// npm dependencies: majors only (Dependabot handles minor and patch).
-// pnpm outdated exits 0 when all current and 1 when something is outdated. Anything else is an error, not "all current".
-const out = spawnSync("pnpm", ["outdated", "-r", "--format", "json"], { encoding: "utf8" });
-if (out.error || ![0, 1].includes(out.status) || (out.status === 1 && !out.stdout.trim())) {
-  add("npm", "pnpm outdated", "?", null, `failed: ${out.error?.message ?? out.stderr.trim().split("\n").pop() ?? `exit ${out.status}`}`);
-} else {
-  try {
-    for (const [name, d] of Object.entries(JSON.parse(out.stdout.trim() || "{}"))) {
-      add("npm", name, d.current, d.latest, (d.dependentPackages ?? []).map((p) => p.name).join(", ") || "root");
-    }
-  } catch { add("npm", "pnpm outdated", "?", null, "could not parse output"); }
 }
 
 rows.sort((a, b) => (a.status === "ok") - (b.status === "ok") || a.kind.localeCompare(b.kind));

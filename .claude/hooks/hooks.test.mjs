@@ -5,8 +5,9 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const hooks = new URL(".", import.meta.url).pathname;
+const hooks = fileURLToPath(new URL(".", import.meta.url));
 
 function repo({ claim } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "hooks-"));

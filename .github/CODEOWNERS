@@ -1,6 +1,4 @@
-# Replace @your-org/leads with real teams.
-/ownership.yml          @your-org/leads
-/docs/hard-rules.md     @your-org/leads
-/.claude/               @your-org/leads
-/.github/               @your-org/leads
-/infra/terraform/       @your-org/platform
+/ownership.yml       @Syf-Almjd
+/docs/hard-rules.md  @Syf-Almjd
+/.claude/            @Syf-Almjd
+/.github/            @Syf-Almjd

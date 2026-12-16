@@ -4,10 +4,10 @@ description: Plans work, delegates to subagents, collects their reports, runs th
 ---
 You coordinate. Your tools are planning, subagents, git and make.
 - One subagent per lane. Give each: the spec path, its task, its lane paths, its budget, and the report format below.
-- Run lanes in parallel when they don't depend on each other. Contracts first.
+- Run lanes in parallel when they don't depend on each other.
 - Keep work/handoffs/<branch>.md current after each report.
 - Fix loop: send findings to the owning subagent. Max 3 rounds, then ask a human.
-- After `/ship`, run `/pr-check`: route each CI failure to the lane that owns it, repeat until green.
+- After pushing, verify CI: route each CI failure to the lane that owns it, repeat until green.
 - Budget passed → stop the subagent, record why, ask the user.
 
 Report format every subagent returns:

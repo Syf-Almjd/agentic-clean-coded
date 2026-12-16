@@ -1,16 +1,6 @@
-# Lanes: which paths an agent holding a claim on that lane may edit.
-# Everyone may edit: work/, docs/lessons.md, docs/specs/, reports/.
-# Humans only (CODEOWNERS): ownership.yml, docs/hard-rules.md, .claude/, .github/.
-shared: [work/, docs/lessons.md, docs/specs/, reports/]
+shared: [work/, docs/lessons.md, docs/specs/]
 lanes:
-  contracts:    [packages/contracts/, tests/contract/]
-  identity:     [services/identity/, infra/k8s/values/identity.yaml]
-  notification: [services/notification/, infra/k8s/values/notification.yaml]
-  gateway:      [services/gateway/, infra/k8s/values/gateway.yaml]
-  web:          [apps/web/, tests/e2e/]
-  mobile:       [apps/mobile/]
-  infra:        [infra/, scripts/, Makefile]
-  platform:     [packages/service-kit/, packages/config/]
-  docs:         [docs/, AGENTS.md]
-  research:     [research/, docs/decisions/]
-  legacy:       [slop/, tests/legacy/, infra/docker/compose.yml, services/gateway/src/routes.ts]
+  infra: [scripts/adopt.sh, scripts/adopt.mjs]
+  tests: [scripts/adoption.test.mjs, scripts/scripts.test.mjs, scripts/integration.mjs]
+  docs: [docs/, template/, README.md, AGENTS.md, CLAUDE.md, CONTRIBUTING.md, SECURITY.md]
+  maintenance: [.github/, .claude/, Makefile, scripts/, ownership.yml, .gitignore, .node-version]
