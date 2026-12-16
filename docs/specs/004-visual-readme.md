@@ -1,0 +1,3 @@
+# Visual README
+
+Make the README an inviting, accurate guide for people and agents. Open with one copyable prompt that lets an agent in a user's existing repository preview and install the guidance safely, without silently choosing optional Spec Kit. Preserve the existing banner exactly. Add original visual illustrations and a clear flow, with useful alt text and a readable text fallback. Explain what adoption adds, what it preserves, requirements, manual commands, optional integration, and where to learn more. Keep the top concise and all links local or authoritative. Acceptance: image references resolve; `make check`, `make freshness`, and SVG validation pass; review README against installer behavior.
