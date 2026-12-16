@@ -72,10 +72,74 @@ test("existing instructions, build files and local edits survive repeated adopti
 
 test("invalid options fail before any writes", (t) => {
   const { project, run } = fixture(t);
-  for (const args of [["--force"], ["--integration"], ["--integration", "unknown"]]) {
+  for (const args of [
+    ["--force"], ["--integration"], ["--integration", "unknown"],
+    ["--workflow"], ["--workflow", "unknown"], ["--workflow", "codex", "--integration", "claude"],
+  ]) {
     assert.notEqual(run(...args).status, 0);
     assert.deepEqual(tree(project), []);
   }
+});
+
+const commands = ["start", "research", "plan", "build", "review", "ship", "sleep-eval"];
+const source = fileURLToPath(new URL("../workflow/", import.meta.url));
+
+for (const [agent, folder] of Object.entries({ codex: ".agents", claude: ".claude", copilot: ".github" })) {
+  test(agent + " previews and installs seven usable skills without Specify", (t) => {
+    const { project, adopt } = fixture(t);
+    const args = ["--workflow", agent];
+    const skills = join(project, folder, "skills");
+    const preview = adopt(...args, "--dry-run");
+    assert.deepEqual(tree(project), []);
+    for (const name of commands) assert.ok(preview.includes(folder + "/skills/" + name + "/SKILL.md"));
+
+    adopt(...args);
+    assert.deepEqual(readdirSync(skills).sort(), [...commands].sort());
+    assert.ok(read(project, "AGENTS.md").includes(".agentic/context.md"));
+    assert.ok(read(project, ".agentic/context.md").trim());
+    assert.ok(!tree(project).includes(".specify"));
+    for (const name of commands) {
+      const skill = read(skills, name + "/SKILL.md");
+      const metadata = skill.match(/^---\r?\n([\s\S]+?)\r?\n---\r?\n/)?.[1];
+      assert.match(metadata, new RegExp("^name: " + name + "$", "m"));
+      assert.match(metadata, /^description: \S/m);
+    }
+    for (const [command, reference] of [["start", "grill-me"], ["build", "tdd"], ["review", "code-review"]]) {
+      const dir = command + "/references";
+      for (const file of ["LICENSE", reference + ".md"]) {
+        const path = join(dir, file);
+        assert.equal(read(skills, path), read(source, path));
+      }
+    }
+    assert.doesNotMatch(adopt(...args), /^CREATE /m);
+  });
+}
+
+test("a customized workflow skill blocks all writes even on a fresh install", (t) => {
+  const { project, run } = fixture(t);
+  const path = ".claude/skills/sleep-eval";
+  mkdirSync(join(project, path), { recursive: true });
+  writeFileSync(join(project, path, "SKILL.md"), "my nightly checks");
+  const before = tree(project);
+  for (const flags of [["--dry-run"], []]) {
+    const result = run("--workflow", "claude", ...flags);
+    assert.notEqual(result.status, 0);
+    assert.match(result.output, /sleep-eval/);
+    assert.deepEqual(tree(project), before);
+    assert.equal(read(project, path + "/SKILL.md"), "my nightly checks");
+  }
+});
+
+test("workflow refuses a symlinked skill directory before writing any files", (t) => {
+  const { project, root, run } = fixture(t);
+  const outside = join(root, "outside");
+  mkdirSync(outside);
+  mkdirSync(join(project, ".github/skills"), { recursive: true });
+  symlinkSync(outside, join(project, ".github/skills/review"));
+  const before = tree(project);
+  assert.notEqual(run("--workflow", "copilot").status, 0);
+  assert.deepEqual(tree(project), before);
+  assert.deepEqual(tree(outside), []);
 });
 
 test("failed Spec Kit generation leaves the target unchanged", (t) => {

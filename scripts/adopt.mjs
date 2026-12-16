@@ -4,12 +4,12 @@ import {
   rmdirSync, rmSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative, resolve, sep } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const usage = 'Usage: scripts/adopt.sh <existing-dir> [--dry-run] [--integration codex|claude|copilot]';
+const usage = 'Usage: scripts/adopt.sh <existing-dir> [--dry-run] [--workflow codex|claude|copilot | --integration codex|claude|copilot]';
 const agents = new Map([['codex', '.agents'], ['claude', '.claude'], ['copilot', '.github']]);
 
 function stat(path) {
@@ -51,6 +51,38 @@ function hints(target) {
   ].join('\n');
 }
 
+function collect(files, dir, destination) {
+  if (!stat(dir)?.isDirectory()) throw new Error('Expected directory: ' + dir);
+  for (const name of readdirSync(dir)) {
+    const source = join(dir, name);
+    const path = join(destination, name);
+    const info = stat(source);
+    if (name === '.git' || info.isSymbolicLink()) throw new Error('Unexpected entry: ' + source);
+    if (info.isDirectory()) collect(files, source, path);
+    else if (info.isFile()) files.push({ path, source, mode: info.mode & 0o777 });
+    else throw new Error('Unsupported file: ' + source);
+  }
+}
+
+function planWorkflow(target, agent) {
+  const source = join(root, 'workflow');
+  if (!stat(source)?.isDirectory()) throw new Error('Expected workflow directory: ' + source);
+  const files = [];
+  for (const name of ['start', 'research', 'plan', 'build', 'review', 'ship', 'sleep-eval']) {
+    if (!exists(source, join(name, 'SKILL.md'))) throw new Error('Missing workflow skill: ' + name);
+    collect(files, join(source, name), join(agents.get(agent), 'skills', name));
+  }
+  return files.filter(file => {
+    if (!exists(target, file.path)) return true;
+    const dest = join(target, file.path);
+    if (stat(dest).size !== stat(file.source).size || !readFileSync(dest).equals(readFileSync(file.source))) {
+      throw new Error('Workflow conflict: ' + file.path);
+    }
+    console.log('SKIP ' + file.path + ' (identical)');
+    return false;
+  });
+}
+
 function generateKit(stage, integration) {
   const result = spawnSync('specify', [
     'init', '--here', '--integration', integration, '--non-interactive', '--ignore-agent-tools',
@@ -62,25 +94,14 @@ function generateKit(stage, integration) {
     throw new Error('specify init failed. ' + (result.error?.message || result.stderr || result.stdout));
   }
   const files = [];
-  function collect(dir) {
-    if (!stat(dir)?.isDirectory()) throw new Error('Expected Spec Kit directory: ' + dir);
-    for (const name of readdirSync(dir)) {
-      const file = join(dir, name);
-      const info = stat(file);
-      if (name === '.git' || info.isSymbolicLink()) throw new Error('Unexpected Spec Kit entry: ' + file);
-      if (info.isDirectory()) collect(file);
-      else if (info.isFile()) files.push({ path: relative(stage, file), source: file, mode: info.mode & 0o777 });
-      else throw new Error('Unsupported file: ' + file);
-    }
-  }
-  collect(join(stage, '.specify'));
+  collect(files, join(stage, '.specify'), '.specify');
   if (!files.length) throw new Error('Empty Spec Kit output. Check the installed specify version.');
   const agent = join(stage, agents.get(integration));
   if (!stat(agent)?.isDirectory()) throw new Error('Missing Spec Kit integration for ' + integration);
   const skills = join(agent, 'skills');
   if (!stat(skills)?.isDirectory()) throw new Error('Expected Spec Kit skills directory.');
   for (const name of readdirSync(skills)) {
-    if (name.startsWith('speckit-')) collect(join(skills, name));
+    if (name.startsWith('speckit-')) collect(files, join(skills, name), join(agents.get(integration), 'skills', name));
   }
   if (!files.some(file => file.path.startsWith(agents.get(integration) + sep))) {
     throw new Error('Missing Spec Kit skills. Check the installed specify version.');
@@ -133,11 +154,13 @@ function apply(target, files) {
 
 function main() {
   const { values, positionals } = parseArgs({ options: {
-    'dry-run': { type: 'boolean' }, integration: { type: 'string' }, help: { type: 'boolean', short: 'h' },
+    'dry-run': { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+    integration: { type: 'string' }, workflow: { type: 'string' },
   }, allowPositionals: true });
   if (values.help) return console.log(usage);
-  const integration = values.integration;
-  if (positionals.length !== 1 || !positionals[0] || (integration !== undefined && !agents.has(integration))) {
+  const { integration, workflow } = values;
+  const modes = [integration, workflow].filter(mode => mode !== undefined);
+  if (positionals.length !== 1 || !positionals[0] || modes.length > 1 || modes.some(mode => !agents.has(mode))) {
     throw new Error(usage);
   }
   const input = resolve(positionals[0]);
@@ -145,7 +168,7 @@ function main() {
   if (!stat(input)?.isDirectory()) throw new Error('Target directory does not exist: ' + input);
   const target = realpathSync(input);
   if (target === realpathSync(root)) throw new Error('Refusing to adopt the template repository itself.');
-  const files = [];
+  const files = workflow ? planWorkflow(target, workflow) : [];
   let stage;
   try {
     if (integration) {

@@ -2,7 +2,7 @@
 
 Read docs/hard-rules.md, docs/architecture.md and docs/lessons.md first.
 Check work/claims/ and resume work/handoffs/<branch>.md if present (replace slashes with dashes).
-This file guides maintainers. Only template/ contains guidance for other repositories.
+This file guides maintainers. The base guidance lives in template/ and optional project skills live in workflow/.
 
 - Record scope and acceptance checks in docs/specs/. Coordinate lanes in ownership.yml with make claim task=ID lane=LANE.
 - The orchestrator delegates feature code and tests separately, reviews the diff against the spec and coordinates fixes. Stop after three failed rounds or when the budget is exceeded.
