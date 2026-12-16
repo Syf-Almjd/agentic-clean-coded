@@ -55,10 +55,10 @@ await Promise.all([...uses.values()].map(async ({ repo, pinned, file }) => {
   } catch (e) { add("action", repo, pinned, null, String(e.message)); }
 }));
 
-// Pinned tool images in workflows, e.g. rhysd/actionlint:1.7.12 (exact pins: any newer release counts)
+// Pinned actionlint release archives in workflows (exact pins: any newer release counts)
 if (existsSync(".github/workflows")) {
   for (const f of readdirSync(".github/workflows")) {
-    for (const m of readFileSync(`.github/workflows/${f}`, "utf8").matchAll(/rhysd\/actionlint:(\d+\.\d+\.\d+)/g)) {
+    for (const m of readFileSync(`.github/workflows/${f}`, "utf8").matchAll(/actionlint_(\d+\.\d+\.\d+)_linux_amd64\.tar\.gz/g)) {
       try { add("tool", "actionlint", m[1], (await json("https://api.github.com/repos/rhysd/actionlint/releases/latest", ghHeaders)).tag_name, `.github/workflows/${f}`, true); }
       catch (e) { add("tool", "actionlint", m[1], null, String(e.message)); }
     }

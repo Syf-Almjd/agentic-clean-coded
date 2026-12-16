@@ -18,3 +18,5 @@ This file merges with `merge=union`, so parallel PRs don't conflict. Append only
 - 2026-12-04 [scripts] `printf "%s" "a\n"` writes a literal backslash-n into the file → use `$'a\n'` and assert the file's exact content (seen: 1)
 - 2026-12-04 [scripts] A check that swallows a failed `git diff` passes with nothing checked → exit non-zero when the input can't be computed (seen: 1)
 - 2026-12-16 [tests] URL paths broke in checkouts with spaces and integrations left temp projects behind → use fileURLToPath and test cleanup callbacks (seen: 1)
+- 2026-12-16 [docs] A README image became a 404 when its asset was removed during a rewrite → check local image paths when changing repository assets (seen: 1)
+- 2026-12-16 [ci] A README rewrite linked to deleted docs and the actionlint Docker pull failed authentication → run docs-check before pushing and use the checksummed upstream actionlint release (seen: 1)
