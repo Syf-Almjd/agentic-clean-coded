@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">The guidance handoff</title>
+  <desc id="desc">Project markers inform two installed files: AGENTS.md describes how to work, and .agentic/context.md records project hints. An agent reads them, verifies against the project and CI, then works on a task.</desc>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#10171e"/><stop offset="1" stop-color="#111e18"/></linearGradient><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1 L8 5 L1 9" fill="none" stroke="#66cf7b" stroke-width="2"/></marker></defs>
+  <rect x="1" y="1" width="1198" height="358" rx="24" fill="url(#bg)" stroke="#303d34" stroke-width="2"/>
+  <text x="48" y="57" fill="#8de3a1" font-family="ui-monospace, Menlo, monospace" font-size="17" letter-spacing="3">02 / THE HANDOFF</text>
+  <text x="48" y="102" fill="#f0f6fc" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="31" font-weight="700">Context the agent can actually use.</text>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+    <rect x="49" y="144" width="228" height="142" rx="17" fill="#17212b" stroke="#516477"/>
+    <text x="73" y="183" fill="#c3d8ea" font-size="21" font-weight="700">Your project</text>
+    <text x="73" y="217" fill="#a9b8c5" font-size="16">Known markers</text>
+    <text x="73" y="243" fill="#a9b8c5" font-size="16">Existing checks</text>
+    <path d="M 293 215 H 334" stroke="#66cf7b" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="350" y="144" width="450" height="142" rx="17" fill="#16271b" stroke="#5d9c69"/>
+    <rect x="372" y="167" width="188" height="90" rx="11" fill="#1f3827" stroke="#4d8258"/>
+    <text x="389" y="204" fill="#f0f6fc" font-size="19" font-weight="700">AGENTS.md</text>
+    <text x="389" y="233" fill="#b5d8bc" font-size="15">How to work</text>
+    <rect x="578" y="167" width="200" height="90" rx="11" fill="#1f3827" stroke="#4d8258"/>
+    <text x="595" y="202" fill="#f0f6fc" font-size="17" font-weight="700">.agentic/context.md</text>
+    <text x="595" y="233" fill="#b5d8bc" font-size="15">Project hints</text>
+    <path d="M 815 215 H 855" stroke="#66cf7b" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="872" y="144" width="278" height="142" rx="17" fill="#203c28" stroke="#6bd17e"/>
+    <text x="896" y="183" fill="#f0f6fc" font-size="21" font-weight="700">Your agent</text>
+    <text x="896" y="217" fill="#c4e7ca" font-size="16">Verifies the hints</text>
+    <text x="896" y="243" fill="#c4e7ca" font-size="16">Plans, builds and checks</text>
+  </g>
+  <text x="49" y="323" fill="#91a399" font-family="ui-monospace, Menlo, monospace" font-size="15">Two reviewed files. No copied application code or hidden build system.</text>
+</svg>
