@@ -1,27 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="t d">
-  <title id="t">agentic-clean-coded</title>
-  <desc id="d">The monorepo template where people and AI agents ship together. Flow: start, research, plan, build, review, ship, sleep-eval.</desc>
-  <rect width="1280" height="420" fill="#0d1117"/>
-  <rect x="0" y="0" width="1280" height="6" fill="#3fb950"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="312" viewBox="0 0 1280 312" role="img" aria-labelledby="title desc">
+  <title id="title">agentic-clean-coded</title>
+  <desc id="desc">The original workflow. /start → /research → /plan → /build → /review → /ship → /sleep-eval. A working branch rejoins the main line at shipping, followed by overnight evaluation.</desc>
+  <rect width="1280" height="312" fill="#0d1117"/>
+  <path fill="#3fb950" d="M0 0h1280v6H0z"/>
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
-    <text x="80" y="130" fill="#8b949e" font-size="22">~/new-project $ /start</text>
-    <text x="80" y="200" fill="#e6edf3" font-size="64" font-weight="700">agentic-clean-coded</text>
-    <text x="80" y="250" fill="#8b949e" font-size="26" font-family="system-ui, -apple-system, Segoe UI, sans-serif">The monorepo template where people and AI agents ship together.</text>
+    <path d="m49 66 24 20-24 20m34 0h28" fill="none" stroke="#56d364" stroke-width="8" stroke-linejoin="round"/>
+    <text x="135" y="106" font-size="66" font-weight="700" fill="#f0f6fc" letter-spacing="-2">agentic-clean-coded</text>
+    <text x="1228" y="101" text-anchor="end" fill="#a5b1bf" font-size="19" letter-spacing="2">ORIGINAL WORKFLOW</text>
   </g>
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20">
-    <g transform="translate(80,300)">
-      <rect width="108" height="44" rx="22" fill="#161b22" stroke="#30363d"/><text x="54" y="29" fill="#e6edf3" text-anchor="middle">/start</text>
-      <text x="124" y="29" fill="#3fb950" text-anchor="middle">→</text>
-      <rect x="140" width="138" height="44" rx="22" fill="#161b22" stroke="#30363d"/><text x="209" y="29" fill="#e6edf3" text-anchor="middle">/research</text>
-      <text x="294" y="29" fill="#3fb950" text-anchor="middle">→</text>
-      <rect x="310" width="96" height="44" rx="22" fill="#161b22" stroke="#30363d"/><text x="358" y="29" fill="#e6edf3" text-anchor="middle">/plan</text>
-      <text x="422" y="29" fill="#3fb950" text-anchor="middle">→</text>
-      <rect x="438" width="108" height="44" rx="22" fill="#161b22" stroke="#30363d"/><text x="492" y="29" fill="#e6edf3" text-anchor="middle">/build</text>
-      <text x="562" y="29" fill="#3fb950" text-anchor="middle">→</text>
-      <rect x="578" width="118" height="44" rx="22" fill="#161b22" stroke="#30363d"/><text x="637" y="29" fill="#e6edf3" text-anchor="middle">/review</text>
-      <text x="712" y="29" fill="#3fb950" text-anchor="middle">→</text>
-      <rect x="728" width="96" height="44" rx="22" fill="#3fb950"/><text x="776" y="29" fill="#0d1117" text-anchor="middle" font-weight="700">/ship</text>
-      <rect x="860" width="160" height="44" rx="22" fill="none" stroke="#3fb950" stroke-dasharray="4 4"/><text x="940" y="29" fill="#3fb950" text-anchor="middle">/sleep-eval</text>
+  <g fill="none" stroke-width="4">
+    <path d="M92 163H937" stroke="#394655"/>
+    <path d="M92 163H181Q207 163 223 181T265 199H809Q835 199 851 181T893 163H937" stroke="#56d364"/>
+    <path d="M951 163H1122" stroke="#a5b1bf" stroke-dasharray="7 9"/>
+    <g fill="#0d1117" stroke="#56d364">
+      <circle cx="92" cy="163" r="10"/>
+      <circle cx="265" cy="199" r="10"/>
+      <circle cx="438" cy="199" r="10"/>
+      <circle cx="600" cy="199" r="10"/>
+      <circle cx="767" cy="199" r="10"/>
     </g>
+    <circle cx="937" cy="163" r="15" fill="#56d364"/>
+    <path d="m930 163 5 5 9-10" stroke="#0d1117" stroke-width="3"/>
+  </g>
+  <path d="M1146 147a17 17 0 1 0 18 23 16 16 0 0 1-18-23Z" fill="#e6edf3"/>
+  <rect x="878" y="229" width="118" height="45" rx="6" fill="#56d364"/>
+  <g text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="26" fill="#f0f6fc">
+    <text x="92" y="260">/start</text>
+    <text x="265" y="260">/research</text>
+    <text x="438" y="260">/plan</text>
+    <text x="600" y="260">/build</text>
+    <text x="767" y="260">/review</text>
+    <text x="937" y="260" fill="#0d1117" font-weight="700">/ship</text>
+    <text x="1148" y="260">/sleep-eval</text>
   </g>
 </svg>

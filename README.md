@@ -1,6 +1,10 @@
-# Start using this in your project
+<p align="center">
+  <img src=".github/assets/banner.svg" alt="agentic-clean-coded — /start → /research → /plan → /build → /review → /ship → /sleep-eval" width="100%">
+</p>
 
-**Open your agent in your repository. Copy and send this one prompt:**
+# Get started with one prompt
+
+Open your project and paste this into your agent’s chat. The banner shows the original workflow. Your agent will give you the [commands available in your setup](#your-commands-after-setup).
 
 ```text
 Adopt https://github.com/Syf-Almjd/agentic-clean-coded in this repository and get me ready to use it now.
@@ -10,10 +14,6 @@ Adopt https://github.com/Syf-Almjd/agentic-clean-coded in this repository and ge
 
 3. Give me a short, practical guide: what you installed, the exact commands or skills available in this agent, what each one does, and the first command with an example prompt I can use to start a feature. Only list commands that are actually installed; use this agent's real invocation syntax.
 ```
-
-<p align="center">
-  <img src=".github/assets/banner.svg" alt="agentic-clean-coded: the monorepo template where people and AI agents ship together" width="100%">
-</p>
 
 <p align="center">
   <a href="https://github.com/Syf-Almjd/agentic-clean-coded/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Syf-Almjd/agentic-clean-coded/actions/workflows/ci.yml/badge.svg"></a>

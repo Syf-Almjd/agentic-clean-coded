@@ -23,3 +23,4 @@ This file merges with `merge=union`, so parallel PRs don't conflict. Append only
 - 2026-12-16 [docs] Visual README diagrams can hide the actual setup path from text readers → pair each illustration with alt text and a short text explanation (seen: 1)
 - 2026-12-16 [docs] A copyable onboarding prompt stopped at base guidance while the page promised commands → have it request supported skills and report only commands verified after installation (seen: 1)
 - 2026-12-16 [docs] Gradient cards made README diagrams feel generic → use flat colors, restrained type and direct information hierarchy (seen: 1)
+- 2026-12-16 [docs] The original banner shows slash commands that newer installs lack → label the historical workflow and link to current skills beside it (seen: 1)
