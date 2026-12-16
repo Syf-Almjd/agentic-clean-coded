@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="310" viewBox="0 0 1200 310" role="img" aria-labelledby="title desc">
+  <title id="title">The guidance handoff</title>
+  <desc id="desc">Known project markers inform AGENTS.md and .agentic/context.md. The agent verifies that context against the project before planning and checking work.</desc>
+  <rect width="1200" height="310" fill="#0d1117"/>
+  <path d="M48 40H1152 M48 256H1152" stroke="#30363d" stroke-width="1"/>
+  <text x="48" y="77" fill="#3fb950" font-family="ui-monospace, Menlo, monospace" font-size="15" letter-spacing="2">02 / THE HANDOFF</text>
+  <text x="48" y="119" fill="#f0f6fc" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="30" font-weight="650">Just enough context to work well.</text>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+    <path d="M316 145V232 M818 145V232" stroke="#30363d" stroke-width="1"/>
+    <text x="48" y="171" fill="#f0f6fc" font-size="21" font-weight="600">Your project</text>
+    <text x="48" y="200" fill="#9da7b0" font-size="16">Known files and checks</text>
+    <text x="48" y="226" fill="#9da7b0" font-size="16">Existing instructions</text>
+    <text x="342" y="171" fill="#f0f6fc" font-size="21" font-weight="600">Two guidance files</text>
+    <text x="342" y="200" fill="#3fb950" font-family="ui-monospace, Menlo, monospace" font-size="16">AGENTS.md</text>
+    <text x="520" y="200" fill="#9da7b0" font-size="16">how to work</text>
+    <text x="342" y="226" fill="#3fb950" font-family="ui-monospace, Menlo, monospace" font-size="16">.agentic/context.md</text>
+    <text x="610" y="226" fill="#9da7b0" font-size="16">project hints</text>
+    <text x="844" y="171" fill="#f0f6fc" font-size="21" font-weight="600">Your agent</text>
+    <text x="844" y="200" fill="#9da7b0" font-size="16">Verifies the context</text>
+    <text x="844" y="226" fill="#9da7b0" font-size="16">Plans, builds and checks</text>
+  </g>
+  <text x="48" y="285" fill="#8b949e" font-family="ui-monospace, Menlo, monospace" font-size="14">No copied application code or hidden build system.</text>
+</svg>
