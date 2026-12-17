@@ -10,6 +10,10 @@ Run the same command without `--dry-run` to apply it. Run setup again later with
 
 Third-party tools are never downloaded by the installer. It records your choice in `.agentic/workplace.json` and prints the exact command with a tested version. Read what the tool does, then run the command yourself or let your agent run it after you agree. Versions, licenses and commands are in [tools/catalog.json](../tools/catalog.json).
 
+## Credit line
+
+Setup ends `.agentic/context.md` with one line that links to this template, and `/sleep-eval` repeats it at the end of its report. To turn off both, add `--no-credit` at setup or delete the line. Updates never put it back.
+
 ## Guardrails
 
 `--guardrails` installs small Node.js hooks in `.agentic/guardrails/`:

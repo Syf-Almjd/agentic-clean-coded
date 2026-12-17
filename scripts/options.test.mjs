@@ -243,3 +243,30 @@ test("adding an option rolls back when the manifest cannot be written", { skip: 
   adopt("--workflow", "claude", "--style", "caveman");
   assertManifest(project, { agent: "claude", style: "caveman" });
 });
+
+test("context.md credits the template once and --no-credit leaves the line out", (t) => {
+  const credit = /Set up with \[agentic-clean-coded\]\(https:\/\/github\.com\/Syf-Almjd\/agentic-clean-coded\)/g;
+  for (const args of [[], ["--workflow", "claude"], ["--integration", "codex"]]) {
+    const withCredit = fixture(t);
+    writeFileSync(join(withCredit.project, "README.md"), "# Mine\n");
+    withCredit.adopt(...args);
+    const context = read(withCredit.project, ".agentic/context.md");
+    assert.equal(context.match(credit)?.length, 1);
+    assert.equal(read(withCredit.project, "README.md"), "# Mine\n");
+
+    const without = fixture(t);
+    writeFileSync(join(without.project, "README.md"), "# Mine\n");
+    without.adopt(...args, "--no-credit");
+    assert.equal(read(without.project, ".agentic/context.md"), context.slice(0, context.indexOf("\nSet up with")));
+    if (args.length) assert.deepEqual(manifest(without.project), manifest(withCredit.project));
+  }
+});
+
+test("a deleted credit line stays deleted after setup and update", (t) => {
+  const { project, adopt, release } = fixture(t);
+  adopt("--workflow", "codex");
+  writeFileSync(join(project, ".agentic/context.md"), "our notes\n");
+  adopt("--workflow", "codex");
+  release().adopt("--update");
+  assert.equal(read(project, ".agentic/context.md"), "our notes\n");
+});

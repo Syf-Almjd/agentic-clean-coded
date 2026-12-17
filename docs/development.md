@@ -18,3 +18,7 @@ For manual testing, use a throwaway checkout with existing instructions. Compare
 ## Releasing
 
 Set `VERSION`, because updates compare it. Check every pin in `tools/catalog.json` by running its install command in a throwaway project. Describe changed, renamed and removed skills in the release notes, since `/update-brain` shows them to users. Test an update from the previous release.
+
+## Usage count
+
+`.github/workflows/usage.yml` searches public GitHub code once a day for `.agentic/workplace.json` files that name this repository. It saves the number to `usage.json` on the `usage` branch, which the README badge reads. Keep that branch. If a search fails or is incomplete, the job fails and the last number stays.
