@@ -10,7 +10,7 @@ jobs:
   count:
     if: github.repository == 'Syf-Almjd/agentic-clean-coded'   # not in copies of the template
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions: { contents: write }
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
@@ -19,8 +19,9 @@ jobs:
         run: |
           # Code search often answers 429 at first. Wait it out a few times, then give up.
           search() {
-            for wait in 35 65 0; do
-              gh api --paginate -X GET search/code -f per_page=100 -f q="$1" && return
+            local out
+            for wait in 60 60 60 0; do
+              out=$(gh api --paginate -X GET search/code -f per_page=100 -f q="$1") && { printf '%s\n' "$out"; return; }
               [ "$wait" = 0 ] || sleep "$wait"
             done
             return 1
