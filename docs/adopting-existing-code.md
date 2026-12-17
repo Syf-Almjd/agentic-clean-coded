@@ -33,7 +33,7 @@ Both this option and `--workflow` install the same [bundled copy](../speckit/UPS
 ## Connect your agent
 
 1. Review the created paths with `git status --short --untracked-files=all` in the project. Check ignored files separately. Keep the preview for rollback.
-2. If you already have instructions, or your agent reads a different file such as `CLAUDE.md`, add this line to the instructions it loads.
+2. If you had your own `AGENTS.md`, add the section from `.agentic/agents-to-merge.md` to it and delete the snippet. In Claude Code with a `CLAUDE.md`, add `@AGENTS.md` as its first line, because Claude Code then reads only `CLAUDE.md`. If your agent reads another file, add this line to the instructions it loads.
 
    > Use .agentic/context.md for project hints. Verify them against the affected package and CI before running checks.
 

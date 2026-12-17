@@ -28,4 +28,6 @@ Projects set up before version 0.5 have no `.agentic/workplace.json`, so the ins
 4. After approval, run the normal setup with `--workflow <agent>`. It writes the record used by later updates.
 5. Merge the saved edits with the user.
 
+Projects from v0.3 or earlier have the old harness instead: `.claude/commands/`, `ownership.yml`, `.arch-baseline.json` and similar. List those files, say they are replaced, and remove them only after the user agrees. Then run the normal setup.
+
 In Claude Code the old `ship` skill is replaced by `deliver`, because Claude Code reserves the name `ship` and does not load a project skill that uses it.

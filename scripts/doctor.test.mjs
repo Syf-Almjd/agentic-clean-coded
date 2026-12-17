@@ -33,7 +33,7 @@ function fixture(t, { agent = "claude", guard = true, tools = {} } = {}) {
   const [project, home, bin] = ["my project", "home", "bin"].map((name) => join(root, name));
   for (const dir of [project, home, bin]) mkdirSync(dir);
   const skills = `${folders[agent]}/skills`;
-  const files = { "AGENTS.md": "# Working here\n\nSee [context](.agentic/context.md).\n" };
+  const files = { "AGENTS.md": "# Working here\n\nSee [context](.agentic/context.md).\n\n## Working with the user\n\n- Plain words.\n" };
   for (const name of ["start", "plan", "doctor"]) files[`${skills}/${name}/SKILL.md`] = skill(name);
   for (const [path, body] of Object.entries(files)) write(project, path, body);
   write(project, ".agentic/context.md", context);

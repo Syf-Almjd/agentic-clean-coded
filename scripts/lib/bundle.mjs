@@ -5,6 +5,8 @@ import { agents, contents, exists, hash, root, stat } from './paths.mjs';
 export const styles = ['caveman'];
 export const mergePath = '.agentic/guardrails/hooks-to-merge.json';
 export const guardConfig = '.agentic/guardrails/config.json';
+export const agentsMergePath = '.agentic/agents-to-merge.md';
+const userSection = '## Working with the user';
 
 const isSkill = name => exists(root, 'workflow/' + name + '/SKILL.md');
 export const hasStyle = style => styles.includes(style) && isSkill(style);
@@ -110,5 +112,28 @@ export function printHooks(agent, files) {
   if (merge) console.log('MERGE ' + mergePath + ' into ' + hooks);
   if (agent === 'codex' && (merge || files.some(file => file.path === hooks))) {
     console.log('NOTE codex: project hooks run only after you trust them once with /hooks.');
+  }
+}
+
+// A project's own AGENTS.md stays theirs. Offer the section it lacks as a snippet to merge, as with the hooks.
+export function agentsSnippet(target) {
+  const own = contents(target, 'AGENTS.md');
+  if (!own) return [];
+  const template = readFileSync(join(root, 'template', 'AGENTS.md'), 'utf8');
+  const start = template.indexOf(userSection);
+  if (start < 0) throw new Error('Expected "' + userSection + '" in template/AGENTS.md');
+  const section = template.slice(start);
+  if (own.toString('utf8').replaceAll('\r\n', '\n').includes(section.trim())) return [];
+  return [{ path: agentsMergePath, content: Buffer.from(section), mode: 0o644, label: 'Guidance' }];
+}
+
+// Claude Code reads AGENTS.md only when the project has no CLAUDE.md, unless CLAUDE.md imports it.
+export function printGuidance(target, agent, files) {
+  if (files.some(file => file.path === agentsMergePath)) console.log('MERGE ' + agentsMergePath + ' into AGENTS.md');
+  if (agent !== 'claude') return;
+  const claude = contents(target, 'CLAUDE.md');
+  if (!claude && !exists(target, 'CLAUDE.local.md')) return;
+  if (!/^@AGENTS\.md[ \t]*$/m.test(claude?.toString('utf8') ?? '')) {
+    console.log('NOTE claude: Claude Code reads CLAUDE.md instead of AGENTS.md in this project. Add the line @AGENTS.md to CLAUDE.md.');
   }
 }

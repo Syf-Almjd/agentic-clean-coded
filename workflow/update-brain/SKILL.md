@@ -37,7 +37,7 @@ Present one table: number, what changes, from and to, why it helps, risk, source
 
 Recommend which to take. Keep working methods that are still fine. New is not a reason by itself. If nothing is worth changing, say the setup is current and stop.
 
-Ask the user which numbers to apply and wait. Approval covers those items only.
+Ask the user which numbers to apply and wait. Approval covers those items only. When applying, follow the installer's `MERGE` and `NOTE claude` lines as the setup guide describes.
 
 ## 4. Apply
 
