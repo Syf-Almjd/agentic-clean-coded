@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { apply } from './apply.mjs';
-import { bundle, guardConfig, printHooks, recordsKit } from './bundle.mjs';
+import { agentsMergePath, agentsSnippet, bundle, guardConfig, printGuidance, printHooks, recordsKit } from './bundle.mjs';
 import { printTools } from './catalog.mjs';
 import { hints } from './hints.mjs';
 import { currentVersion, manifestChange, readManifest } from './manifest.mjs';
@@ -67,6 +67,12 @@ function guidance(target, recorded, credit) {
     if (path === 'AGENTS.md') recorded.set(path, hash(content));
     files.push({ path, content });
   }
+  if (recorded.has('AGENTS.md')) return files;
+  for (const snippet of agentsSnippet(target)) {
+    if (exists(target, agentsMergePath)) console.log('SKIP ' + agentsMergePath + ' (exists)');
+    else files.push(snippet);
+    recorded.set(snippet.path, hash(snippet.content));
+  }
   return files;
 }
 
@@ -97,6 +103,7 @@ export function setup(target, options, catalog, { dryRun, credit }) {
   const manifest = agent && manifestChange(old, choice, recorded);
   if (manifest) files.push(manifest);
   for (const file of files) console.log(file.action.toUpperCase() + ' ' + file.path);
+  printGuidance(target, agent, files);
   if (choice?.guardrails) printHooks(agent, wanted);
   if (agent) printTools(catalog, agent, options.tools);
   if (dryRun) return console.log('Dry run. No project files changed.');

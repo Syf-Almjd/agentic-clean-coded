@@ -14,7 +14,7 @@ When asked to set up this workflow, work in the user's current project. Complete
      bash "$source_dir/scripts/adopt.sh" "$project" --workflow codex
    ```
 
-   Offer [options](options.md) only when the user's project shows a need, and explain each in one line. Guardrails are the most useful first choice. Add the flags the user accepts to the same command. The installer prints `NEXT` lines for third-party tools. Show the command, what it downloads and its note, and run it only after the user agrees. Follow any `MERGE` line by adding the hooks to the existing file without changing other settings.
+   Offer [options](options.md) only when the user's project shows a need, and explain each in one line. Guardrails are the most useful first choice. Add the flags the user accepts to the same command. The installer prints `NEXT` lines for third-party tools. Show the command, what it downloads and its note, and run it only after the user agrees. Follow each `MERGE` line: add the hooks to the existing hook file without changing other settings, or add the section in `.agentic/agents-to-merge.md` to the end of the project's `AGENTS.md`, replacing an older section with the same heading. Then delete the snippet. Follow a `NOTE claude` line by adding `@AGENTS.md` as the first line of `CLAUDE.md`, so Claude Code loads it.
 
    Add `--no-credit` if the user wants no credit line. Do not ask about it.
 

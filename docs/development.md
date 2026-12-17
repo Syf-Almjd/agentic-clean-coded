@@ -21,4 +21,4 @@ Set `VERSION`, because updates compare it. Check every pin in `tools/catalog.jso
 
 ## Usage count
 
-`.github/workflows/usage.yml` searches public GitHub code once a day for `.agentic/workplace.json` files that name this repository. It saves the number to `usage.json` on the `usage` branch, which the README badge reads. Keep that branch. If a search fails or is incomplete, the job fails and the last number stays.
+`.github/workflows/usage.yml` reads GitHub's clone traffic once a day. GitHub keeps only 14 days, so the job saves each day in `clones.json` on the `usage` branch and writes the total to `usage.json`, which the README badge reads. Keep that branch. Reading traffic needs push access: if the workflow token is refused, add a fine-grained token with Administration read access as the `TRAFFIC_TOKEN` secret.

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { apply } from './apply.mjs';
-import { bundle, hasStyle, mergePath, printHooks, recordsKit } from './bundle.mjs';
+import { agentsMergePath, agentsSnippet, bundle, hasStyle, mergePath, printGuidance, printHooks, recordsKit } from './bundle.mjs';
 import { printTools } from './catalog.mjs';
 import { currentVersion, manifestChange, manifestPath, readManifest } from './manifest.mjs';
 import { contents, hash, root } from './paths.mjs';
@@ -11,7 +11,7 @@ function wantedFiles(target, choice, recorded) {
   // Without a record, AGENTS.md is the project's own file.
   if (recorded.has('AGENTS.md')) {
     files.push({ path: 'AGENTS.md', content: readFileSync(join(root, 'template', 'AGENTS.md')), mode: 0o644 });
-  }
+  } else files.push(...agentsSnippet(target));
   return files;
 }
 
@@ -66,14 +66,17 @@ export function update(target, catalog, dryRun) {
   const recorded = new Map(Object.entries(old.data.files));
   if (style && !hasStyle(style)) console.log('NOTE ' + style + ': this version has no such style. Your choice stays recorded.');
   const wanted = wantedFiles(target, old.data, recorded);
-  // People delete the snippet after merging it. Offer it again only when it changed.
-  const snippet = wanted.find(file => file.path === mergePath);
-  if (snippet && !contents(target, mergePath) && recorded.get(mergePath) !== hash(snippet.content)) recorded.delete(mergePath);
+  // People delete a snippet after merging it. Offer it again only when it changed.
+  for (const path of [mergePath, agentsMergePath]) {
+    const snippet = wanted.find(file => file.path === path);
+    if (snippet && !contents(target, path) && recorded.get(path) !== hash(snippet.content)) recorded.delete(path);
+  }
 
   const changes = compare(target, wanted, recorded);
   const manifest = manifestChange(old, old.data, recorded);
   if (!changes.length && !manifest) return console.log('Already up to date.');
   if (version !== currentVersion()) console.log('VERSION ' + version + ' -> ' + currentVersion());
+  printGuidance(target, agent, changes.filter(file => file.action !== 'remove'));
   printHooks(agent, changes.filter(file => file.action !== 'remove'));
   printTools(catalog, agent, tools);
   if (dryRun) return console.log('Dry run. No project files changed.');

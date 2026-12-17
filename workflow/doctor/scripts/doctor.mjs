@@ -21,6 +21,7 @@ const tools = {
 const designLayers = ['impeccable', 'taste', 'pro-max'];
 const guardFolder = '.agentic/guardrails/';
 const mergeFile = guardFolder + 'hooks-to-merge.json';
+const agentsSnippet = '.agentic/agents-to-merge.md';
 const oldDays = 14;
 
 let failed = false;
@@ -81,7 +82,7 @@ function checkFiles(manifest, wired) {
   let edited = 0;
   let endings = 0;
   for (const path of paths) {
-    if (path === mergeFile || path === hooks) continue; // The guardrails check covers these.
+    if (path === mergeFile || path === hooks || path === agentsSnippet) continue; // The guardrails and instructions checks cover these.
     const group = groups.get(groupOf(path)) ?? { missing: [], present: 0 };
     groups.set(groupOf(path), group);
     if (!info(join(root, path))?.isFile()) { group.missing.push(path); continue; }
@@ -140,6 +141,21 @@ function checkContext() {
   if (gone.size) problems.push('mentions paths that do not exist: ' + some([...gone]));
   for (const problem of problems) warn('context', '.agentic/context.md ' + problem);
   if (!problems.length) ok('context', '.agentic/context.md is filled in and its paths exist');
+}
+
+// A project's own AGENTS.md needs the user section, and Claude Code reads it only through CLAUDE.md when one exists.
+function checkInstructions(manifest) {
+  const agentsFile = text(join(root, 'AGENTS.md'));
+  const problems = [];
+  if (existsSync(join(root, agentsSnippet))) problems.push(agentsSnippet + ' is waiting. Add its section to AGENTS.md, replacing an older one, then delete it');
+  else if (agentsFile !== null && !/^## Working with the user\s*$/m.test(agentsFile)) problems.push('AGENTS.md has no "Working with the user" section. Get it with update-brain, or run setup again for a snippet');
+  const claude = text(join(root, 'CLAUDE.md'));
+  const usesClaude = manifest ? manifest.agent === 'claude' : existsSync(join(root, '.claude'));
+  if (usesClaude && agentsFile !== null && (claude !== null || existsSync(join(root, 'CLAUDE.local.md'))) && !/^@AGENTS\.md[ \t]*$/m.test(claude ?? '')) {
+    problems.push('Claude Code reads CLAUDE.md instead of AGENTS.md here. Add the line @AGENTS.md to CLAUDE.md');
+  }
+  for (const problem of problems) warn('instructions', problem);
+  if (!problems.length) ok('instructions', 'the agent loads AGENTS.md with the user section');
 }
 
 function frontmatterProblem(folder, name) {
@@ -275,6 +291,7 @@ const manifest = readManifest();
 const wiring = wiredScripts(manifest?.agent);
 if (manifest) checkFiles(manifest, wiring.scripts.length > 0);
 checkContext();
+checkInstructions(manifest);
 checkTools(manifest, checkConflicts(manifest?.agent, checkSkills(manifest?.agent)));
 checkGuardrails(manifest, wiring);
 checkRecords();

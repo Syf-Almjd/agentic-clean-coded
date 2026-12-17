@@ -38,7 +38,7 @@ test("existing instructions, build files and local edits survive repeated adopti
   writeFileSync(join(project, ".agentic/context.md"), "edited locally");
   adopt();
   assert.equal(read(project, ".agentic/context.md"), "edited locally");
-  assert.deepEqual(tree(project), [...Object.keys(files), ".agentic", ".agentic/context.md"].sort());
+  assert.deepEqual(tree(project), [...Object.keys(files), ".agentic", ".agentic/agents-to-merge.md", ".agentic/context.md"].sort());
   for (const [file, contents] of Object.entries(files)) assert.equal(read(project, file), contents);
 });
 

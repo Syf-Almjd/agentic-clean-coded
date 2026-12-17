@@ -19,7 +19,7 @@ const isObject = value => typeof value === 'object' && value !== null && !Array.
 function isOurs(agent, path) {
   const { folder, hooks } = agents.get(agent);
   if (!path.split('/').every(part => /^[\w.-]*[\w-]$/.test(part))) return false;
-  if (path === 'AGENTS.md' || path === hooks) return true;
+  if (path === 'AGENTS.md' || path === hooks || path === '.agentic/agents-to-merge.md') return true;
   return [folder + '/skills/', '.specify/', '.agentic/guardrails/'].some(prefix => path.startsWith(prefix))
     && path.toLowerCase() !== '.agentic/guardrails/config.json';
 }

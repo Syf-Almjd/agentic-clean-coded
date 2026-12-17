@@ -1,5 +1,5 @@
 name: usage
-# Counts public repositories that commit the setup record, for the README badge.
+# Adds up daily Git clones from GitHub's traffic data for the README badge. GitHub keeps only 14 days, so the history is saved.
 on:
   schedule: [{ cron: "30 3 * * *" }]   # daily
   workflow_dispatch: {}
@@ -10,36 +10,27 @@ jobs:
   count:
     if: github.repository == 'Syf-Almjd/agentic-clean-coded'   # not in copies of the template
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     permissions: { contents: write }
-    env: { GH_TOKEN: "${{ github.token }}" }
+    env: { GH_TOKEN: "${{ secrets.TRAFFIC_TOKEN || github.token }}" }
     steps:
       - name: Count
-        shell: bash   # adds pipefail, so a failed search stops the job
+        shell: bash
         run: |
-          # Code search often answers 429 at first. Wait it out a few times, then give up.
-          search() {
-            local out
-            for wait in 60 60 60 0; do
-              out=$(gh api --paginate -X GET search/code -f per_page=100 -f q="$1") && { printf '%s\n' "$out"; return; }
-              [ "$wait" = 0 ] || sleep "$wait"
-            done
-            return 1
-          }
-          # A token that cannot search other repositories finds nothing, which must not read as zero users.
-          search 'specify repo:github/spec-kit filename:README.md' > control.json
-          jq -es 'map(.total_count) | add > 0' control.json
-          sleep 10
-          search '"Syf-Almjd/agentic-clean-coded" filename:workplace.json path:.agentic -user:Syf-Almjd' > found.json
-          jq -es 'length > 0 and all(.[]; .incomplete_results == false)' found.json
-          jq -s '[.[].items[] | select(.path == ".agentic/workplace.json") | .repository.full_name] | unique | length
-            | {schemaVersion: 1, label: "used by", message: "\(.) public project\(if . == 1 then "" else "s" end)", color: "238636"}' found.json > usage.json
+          gh api "repos/$GITHUB_REPOSITORY/traffic/clones" > recent.json
+          gh api "repos/$GITHUB_REPOSITORY/contents/clones.json?ref=usage" --jq .content | base64 -d > old.json || echo '{}' > old.json
+          # Newer numbers for a day replace older ones. Days GitHub no longer reports stay as saved.
+          jq -s '.[0] + ([.[1].clones[] | {key: .timestamp[:10], value: .count}] | from_entries)' old.json recent.json > clones.json
+          jq '{schemaVersion: 1, label: "clones", message: (to_entries | map(.value) | add | tostring), color: "238636"}' clones.json > usage.json
           cat usage.json
       - name: Save to the usage branch
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: bash
         run: |
-          file="repos/$GITHUB_REPOSITORY/contents/usage.json"
-          gh api "$file?ref=usage" > old.json
-          jq -r .content old.json | base64 -d | cmp -s - usage.json && { echo unchanged; exit 0; }
-          gh api -X PUT "$file" -f branch=usage -f message='chore: update the usage count' \
-            -f sha="$(jq -r .sha old.json)" -f content="$(base64 -w0 usage.json)" --silent
+          for name in clones usage; do
+            file="repos/$GITHUB_REPOSITORY/contents/$name.json"
+            sha=$(gh api "$file?ref=usage" --jq .sha 2>/dev/null || true)
+            gh api "$file?ref=usage" --jq .content 2>/dev/null | base64 -d | cmp -s - "$name.json" && continue
+            gh api -X PUT "$file" -f branch=usage -f message="chore: update the $name count" \
+              ${sha:+-f sha="$sha"} -f content="$(base64 -w0 "$name.json")" --silent
+          done
