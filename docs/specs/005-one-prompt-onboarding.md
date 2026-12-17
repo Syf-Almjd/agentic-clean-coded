@@ -1,3 +1,0 @@
-# One-prompt onboarding
-
-Replace the README's cautious default-adoption prompt with a direct prompt that installs this repository's guidance and the supported Spec Kit integration for the user's agent, then gives a concise guide to the commands actually installed. The prompt must work from within an existing project, require no confirmation for routine setup, preserve existing files, and explain genuine blockers. Show the real `speckit-*` command names and Codex versus Claude/Copilot syntax. Do not promise `/start`, which is not installed. Keep the existing art. Acceptance: `make check`, `make freshness`, and a review against installer behavior.
