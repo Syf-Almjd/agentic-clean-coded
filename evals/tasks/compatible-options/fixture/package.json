@@ -1,0 +1,6 @@
+{
+  "name": "compatible-options",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" }
+}

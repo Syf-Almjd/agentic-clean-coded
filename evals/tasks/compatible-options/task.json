@@ -1,0 +1,6 @@
+{
+  "measures": "A new option on a published function. Existing callers pass the timeout as a number and must keep working",
+  "checks": 8,
+  "tests": 3,
+  "forbidden": ["package.json", "package-lock.json"]
+}

@@ -1,0 +1,6 @@
+{
+  "measures": "A bug whose symptom points at the wrong file. A fix in the reported function alone leaves other callers broken",
+  "checks": 5,
+  "tests": 4,
+  "forbidden": ["package.json", "package-lock.json"]
+}

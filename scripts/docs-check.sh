@@ -23,6 +23,8 @@ fi
 while IFS= read -r m; do
   [ -n "$m" ] || continue
   file=${m%%:*}; link=${m#*](}; link=${link%)}
+  # Bundled upstream files stay verbatim, so their own links are not ours to fix.
+  [ "$(basename "$file")" != UPSTREAM.md ] && [ -e "$(dirname "$file")/UPSTREAM.md" ] && continue
   [ -e "$(dirname "$file")/$link" ] || flag "BROKEN    $file → $link"
 done < <(grep -roE '\]\([^)#:]+\.md\)' --include='*.md' . \
   --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.next \

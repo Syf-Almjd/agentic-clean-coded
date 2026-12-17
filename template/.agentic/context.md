@@ -14,4 +14,4 @@ Keep only durable facts here. Link to the source when possible.
 - Compatibility promises and ownership boundaries
 - Verified check commands and their working directories
 
-Keep task progress in the active spec or conversation. For a handoff, record the task path, last check and next action there. Omit secrets, logs and copied source.
+Keep task progress in the active spec, conversation or .agentic/handoffs/. Record repeated mistakes in .agentic/lessons.md. Omit secrets, logs and copied source.

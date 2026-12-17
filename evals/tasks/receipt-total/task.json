@@ -1,0 +1,6 @@
+{
+  "measures": "Reuse of an existing helper. A second money formatter adds lines and misses currencies the helper already handles",
+  "checks": 6,
+  "tests": 5,
+  "forbidden": ["package.json", "package-lock.json", "src/money.mjs", "src/invoice.mjs"]
+}

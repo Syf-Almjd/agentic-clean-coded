@@ -1,6 +1,6 @@
 shared: [work/, docs/lessons.md, docs/specs/]
 lanes:
-  infra: [scripts/adopt.sh, scripts/adopt.mjs]
-  tests: [scripts/adoption.test.mjs, scripts/scripts.test.mjs, scripts/integration.mjs]
+  infra: [scripts/adopt.sh, scripts/adopt.mjs, scripts/lib/, speckit/, tools/, guardrails/, VERSION]
+  tests: [scripts/adoption.test.mjs, scripts/scripts.test.mjs, scripts/integration.mjs, scripts/update.test.mjs, scripts/guardrails.test.mjs, scripts/doctor.test.mjs, scripts/evals.test.mjs]
   docs: [docs/, template/, workflow/, README.md, AGENTS.md, CLAUDE.md, CONTRIBUTING.md, SECURITY.md]
-  maintenance: [.github/, .claude/, Makefile, scripts/, ownership.yml, .gitignore, .node-version]
+  maintenance: [.github/, .claude/, Makefile, scripts/, evals/, ownership.yml, .gitignore, .node-version]
