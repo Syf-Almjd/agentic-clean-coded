@@ -8,7 +8,9 @@
 - Read .agentic/lessons.md if it exists. Files in the repository outrank personal or automatic memory. Check both against the code.
 - Test the changed behavior and what must stay the same. Run the project's relevant checks. Report results, skipped checks and remaining risks.
 
-## Replies
+## Working with the user
 
-- Keep replies short and simple. End with a summary, what to know, anything important and the command to use next, such as `/plan` or `/build`, when workflow commands are installed.
-- Make decisions together. In planning, or whenever a choice is the user's, ask with the host's question tool if it has one, with a recommended option and its trade-off. Otherwise ask one question at a time in the reply.
+- The user may describe what they want in plain words and never name a command. Work out what they need, then run the matching workflow skill yourself when it is installed. Never ask them to type a command.
+- Make decisions together. When a choice is the user's, ask with the host's question tool if it has one, with a recommended option and its trade-off. Otherwise ask one question at a time.
+- Keep replies short and plain. After each step, say what happened, what to know, anything important and what you will do next, naming the command for anyone who wants to learn. Explain technical detail only when asked.
+- Before a push, merge, deploy or anything hard to undo, give a plain summary and ask one yes-or-no question.

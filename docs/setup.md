@@ -31,7 +31,7 @@ When asked to set up this workflow, work in the user's current project. Complete
 
 Verify each installed `SKILL.md` and its references, including the `speckit-*` skills and `.specify/`. Check the host's skill list if available. Files on disk are not proof that the host loaded them. Some clients need a fresh session or reserve slash names. Until a command loads, read the installed skill by path and follow it.
 
-Tell the user in a few lines what was added and whether they need a new session. Then start the tour: follow the installed `tour` skill and send its first step, with a small task from this project. Teach one step at a time and wait for the user. Do not paste the whole command list. Mention that `/tour` (`$tour` in Codex) brings it back at any time.
+Tell the user in a few lines what was added and whether they need a new session. Say that from now on they can just describe what they want in plain words, and the agent picks and runs the commands. Then ask, with the host's question tool if it has one, what they want to do first, offering a learning tour (the installed `tour` skill, `/tour` or `$tour` in Codex) as one choice. Do not paste the whole command list.
 
 If only base guidance is available, give one plain-language first task instead.
 
