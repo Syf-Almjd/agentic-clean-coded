@@ -70,6 +70,7 @@ All of these are off until you ask. Tell your agent, for example, "add guardrail
 | `--research graphify` | A map of the codebase for `/research` to query |
 | `--diagrams archify` or `diagram-design` | Diagrams for engineering or for publishing |
 | `--memory claude-mem`, `--compression headroom`, `--style caveman` | [Tokens and memory](docs/tokens-and-memory.md) tools |
+| `--workers opencode` or `codex` | Cheap or free [team](docs/team.md) workers through OpenRouter |
 
 ### Who's using this
 

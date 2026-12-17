@@ -16,7 +16,7 @@ const agents = {
 const tools = {
   impeccable: ['skill:impeccable'], taste: ['skill:design-taste-frontend', 'skill:taste-skill'], 'pro-max': ['skill:ui-ux-pro-max'],
   graphify: ['bin:graphify'], archify: ['skill:archify'], 'diagram-design': ['skill:diagram-design'],
-  'claude-mem': ['home:.claude-mem'], headroom: ['bin:headroom'],
+  'claude-mem': ['home:.claude-mem'], headroom: ['bin:headroom'], opencode: ['bin:opencode'], codex: ['bin:codex'],
 };
 const designLayers = ['impeccable', 'taste', 'pro-max'];
 const guardFolder = '.agentic/guardrails/';

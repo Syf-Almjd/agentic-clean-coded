@@ -27,7 +27,8 @@ Report: files changed, what you ran, anything you were unsure about
 ## 4. Run the worker
 
 - **Host workers** (`"workers": "host"`): start one subagent per task with the host's subagent tool, the model from `team.json` and its own worktree. In Claude Code, that is the Agent tool with `model` and `isolation: "worktree"`. If the host has no subagent tool, do the task yourself.
-- Stop a worker that passes `timeoutMinutes`.
+- **External workers** (`"workers": "external"`): save the brief to a file outside the project or in `.agentic/handoffs/`, commit the tests, then run `node <team skill folder>/scripts/worker.mjs <brief.md>`. It makes a worktree and a `team/<task>` branch next to the project, runs the worker there and commits its work on that branch. It prints a JSON report: `status`, `changed`, `protected`, `seconds`, `tokens` and the `review` command. `protected` lists files the worker must not change: reject those. Run independent briefs at the same time in separate commands.
+- Stop a worker that passes `timeoutMinutes`. The script does this for external workers.
 
 ## 5. Check
 
@@ -41,6 +42,6 @@ Send specific findings back to the same worker: the failing test, the line, what
 
 ## 7. Finish
 
-Merge accepted work into the feature branch, run every check again and continue with review and ship. Remove worktrees after their work is merged. Before a push, merge or deploy, give the user a plain summary and ask one yes-or-no question.
+Merge accepted work into the feature branch, for example `git merge --squash team/<task>`, run every check again and continue with review and ship. Remove worktrees after their work is merged: `git worktree remove <path>` and `git branch -D team/<task>`. Before a push, merge or deploy, give the user a plain summary and ask one yes-or-no question.
 
 Tell the user in plain words what the team did: tasks done by workers, tasks you took over and why.
