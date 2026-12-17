@@ -7,6 +7,9 @@ import { hints } from './hints.mjs';
 import { currentVersion, manifestChange, readManifest } from './manifest.mjs';
 import { contents, exists, hash, root } from './paths.mjs';
 
+// Goes in context.md because people own that file. Deleting the line there never blocks an update.
+const creditLine = '\nSet up with [agentic-clean-coded](https://github.com/Syf-Almjd/agentic-clean-coded).\n';
+
 // Earlier choices stay unless this run gives a new value.
 function combine(old, options) {
   if (!old) return options;
@@ -50,7 +53,7 @@ function pending(target, files, recorded) {
   return missing;
 }
 
-function guidance(target, recorded) {
+function guidance(target, recorded, credit) {
   const files = [];
   for (const path of ['AGENTS.md', '.agentic/context.md']) {
     if (exists(target, path)) {
@@ -59,7 +62,8 @@ function guidance(target, recorded) {
       continue;
     }
     const source = readFileSync(join(root, 'template', path), 'utf8');
-    const content = Buffer.from(path === 'AGENTS.md' ? source : source.replace('{{PROJECT_HINTS}}', () => hints(target)));
+    const content = Buffer.from(path === 'AGENTS.md' ? source : source.replace('{{PROJECT_HINTS}}', () => hints(target))
+      + (credit ? creditLine : ''));
     if (path === 'AGENTS.md') recorded.set(path, hash(content));
     files.push({ path, content });
   }
@@ -74,7 +78,7 @@ function guardSettings(target) {
 }
 
 // Plan everything first, so any problem stops the run before the first write.
-export function setup(target, options, catalog, dryRun) {
+export function setup(target, options, catalog, { dryRun, credit }) {
   const { agent } = options;
   const old = agent && readManifest(target);
   const choice = agent && combine(old?.data, options);
@@ -88,7 +92,7 @@ export function setup(target, options, catalog, dryRun) {
     changes.push(...pending(target, wanted, recorded));
     if (choice.guardrails) changes.push(...guardSettings(target));
   }
-  changes.push(...guidance(target, recorded));
+  changes.push(...guidance(target, recorded, credit));
   const files = changes.map(file => ({ mode: 0o666, ...file, action: 'create' }));
   const manifest = agent && manifestChange(old, choice, recorded);
   if (manifest) files.push(manifest);

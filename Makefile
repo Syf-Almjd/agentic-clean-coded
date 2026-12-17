@@ -1,13 +1,13 @@
 .PHONY: help adopt check test integration docs-check arch-check freshness speckit vendor evals eval claim pr-watch
 help:
-	@echo 'make adopt dir=../project [workflow=codex | integration=codex] [dry_run=1]'
+	@echo 'make adopt dir=../project [workflow=codex | integration=codex] [credit=0] [dry_run=1]'
 	@echo '  with workflow: [guardrails=1] [style= design= research= diagrams= memory= compression=]'
 	@echo 'make adopt dir=../project update=1 [dry_run=1]'
 	@echo 'Maintainers: make check | integration | freshness | speckit | vendor | evals | eval'
 adopt_values := workflow integration style design research diagrams memory compression
 export dir $(adopt_values)
 adopt:
-	@bash scripts/adopt.sh "$$dir" $(if $(filter 1,$(dry_run)),--dry-run) $(if $(filter 1,$(guardrails)),--guardrails) $(if $(filter 1,$(update)),--update) $(foreach name,$(adopt_values),$(if $($(name)),--$(name) "$$$(name)"))
+	@bash scripts/adopt.sh "$$dir" $(if $(filter 1,$(dry_run)),--dry-run) $(if $(filter 1,$(guardrails)),--guardrails) $(if $(filter 1,$(update)),--update) $(if $(filter 0,$(credit)),--no-credit) $(foreach name,$(adopt_values),$(if $($(name)),--$(name) "$$$(name)"))
 check: test docs-check arch-check
 test:
 	node --test scripts/*.test.mjs .claude/hooks/*.test.mjs

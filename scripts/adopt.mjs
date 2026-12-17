@@ -11,7 +11,7 @@ function usageText(catalog) {
   const names = [...agents.keys()].join('|');
   const tools = Object.entries(catalog).map(([category, choices]) => '[--' + category + ' ' + Object.keys(choices).join('|') + ']');
   return [
-    'Usage: scripts/adopt.sh <existing-dir> [--dry-run] [--workflow ' + names + ' | --integration ' + names + ']',
+    'Usage: scripts/adopt.sh <existing-dir> [--dry-run] [--workflow ' + names + ' | --integration ' + names + '] [--no-credit]',
     '       scripts/adopt.sh <existing-dir> --update [--dry-run]',
     'With --workflow: [--guardrails] [--style ' + styles.join('|') + '] ' + tools.join(' '),
   ].join('\n');
@@ -21,7 +21,7 @@ function readArgs(catalog, usage) {
   const string = { type: 'string' };
   const boolean = { type: 'boolean' };
   const { values, positionals, tokens } = parseArgs({ tokens: true, allowPositionals: true, options: {
-    'dry-run': boolean, help: { ...boolean, short: 'h' }, update: boolean, guardrails: boolean,
+    'dry-run': boolean, help: { ...boolean, short: 'h' }, update: boolean, guardrails: boolean, 'no-credit': boolean,
     integration: string, workflow: string, style: string,
     ...Object.fromEntries(Object.keys(catalog).map(category => [category, string])),
   } });
@@ -72,7 +72,7 @@ function main() {
     return update(projectRoot(positionals[0]), catalog, dryRun);
   }
   const options = readOptions(values, catalog, usage);
-  setup(projectRoot(positionals[0]), options, catalog, dryRun);
+  setup(projectRoot(positionals[0]), options, catalog, { dryRun, credit: !values['no-credit'] });
 }
 
 try { main(); } catch (error) {

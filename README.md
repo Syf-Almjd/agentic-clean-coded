@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/Syf-Almjd/agentic-clean-coded/generate"><img alt="Use this template" src="https://img.shields.io/badge/Use%20this-template-238636?style=for-the-badge&logo=github"></a>
+  <a href="#whos-using-this"><img alt="Number of public projects using this" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FSyf-Almjd%2Fagentic-clean-coded%2Fusage%2Fusage.json&style=for-the-badge"></a>
 </p>
 
 ## QUICK START
@@ -68,6 +69,12 @@ All of these are off until you ask. Tell your agent, for example, "add guardrail
 | `--research graphify` | A map of the codebase for `/research` to query |
 | `--diagrams archify` or `diagram-design` | Diagrams for engineering or for publishing |
 | `--memory claude-mem`, `--compression headroom`, `--style caveman` | [Tokens and memory](docs/tokens-and-memory.md) tools |
+
+### Who's using this
+
+The badge at the top counts [public projects](https://github.com/search?q=%22Syf-Almjd%2Fagentic-clean-coded%22+path%3A.agentic%2Fworkplace.json&type=code) that commit their setup file, without the maintainer's own. It misses private projects and older setups. Nothing in your project reports back.
+
+Setup leaves one small credit line in `.agentic/context.md`, repeated at the end of `/sleep-eval` reports. Delete it or set up with `--no-credit` to turn off both.
 
 ### Built on
 
