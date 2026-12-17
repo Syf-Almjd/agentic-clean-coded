@@ -16,7 +16,8 @@ node evals/run.mjs --agent claude --runs 5 --yes                     # 50 agent 
 | --- | --- |
 | `--agent` | `claude`, `codex`, `copilot` or `fake:<script>` for testing the runner |
 | `--task` | One task id. Default: all tasks |
-| `--arm` | `baseline`, `workplace`, `guidance` or `both`. Default: `both`, which is baseline and workplace |
+| `--arm` | `baseline`, `workplace`, `guidance`, `team` or `both`. Default: `both`, which is baseline and workplace |
+| `--worker-model` | Required with `--arm team`: the cheaper model the lead's workers use, such as `haiku` |
 | `--runs` | Repeats per task and arm. Default: 1 |
 | `--model` | Passed to the agent. Set it when comparing runs over time |
 | `--timeout` | Seconds per agent run. Default: 900. A run that hits it counts as not passed |
@@ -43,6 +44,7 @@ Start it from a plain terminal, not from inside an agent session. An outer sessi
 | `baseline` | None | The task |
 | `workplace` | Yes | Read and follow the installed build skill, do the task, then review the diff with the review skill and fix what it confirms |
 | `guidance` | Yes | The task, without naming a skill. Shows the cost and effect of only having the files installed |
+| `team` | Yes, plus `.agentic/team.json` with host workers on `--worker-model` | Same as workplace, but the agent leads: it reads the team skill's lead loop and hands work to the cheaper workers |
 
 Every prompt ends with the same line: nobody can answer questions, so state assumptions and finish in the working tree without committing. The prompt names skills by path, such as `.claude/skills/build/SKILL.md`, because slash commands differ between agents and a personal skill can share the name.
 
@@ -57,6 +59,17 @@ The files come from the public installer, `scripts/adopt.sh <dir> --workflow <ag
 - **cost**: only what the agent's command reports. Claude Code reports an estimate in dollars. Codex reports none. `-` means unknown, never zero.
 
 Below the table, each arm shows its pass count and the median lines added, seconds and tokens. Failed and timed-out runs are part of the medians, so read lines added together with the pass count: an agent that did nothing adds no lines. Agent errors, such as a missing login, are listed but left out of both.
+
+## Measure a team
+
+Compare `workplace` with `team` on the same agent and lead model, for example:
+
+```sh
+node evals/run.mjs --agent claude --model opus --arm workplace --runs 5 --yes
+node evals/run.mjs --agent claude --model opus --arm team --worker-model haiku --runs 5 --yes
+```
+
+Claude Code reports the tokens and cost of subagents together with the lead's, so the team's tokens and cost are complete there. Tokens alone hide the price difference between models, so compare cost too. External workers (opencode, Codex through OpenRouter) are not measured: their usage is not reported to the lead. On five tiny tasks a lead may decide to do everything itself, which measures the overhead, not the saving.
 
 ## What the numbers cannot show
 

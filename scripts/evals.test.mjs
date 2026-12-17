@@ -249,3 +249,23 @@ test("Git ignores the results", () => {
   const r = spawnSync("git", ["check-ignore", "-q", "evals/results/example.json"], { cwd: repository });
   assert.equal(r.status, 0);
 });
+
+test("the team arm gives the lead a team.json with the worker model and names the lead loop", () => {
+  const { agent, calls } = fake("solve();");
+  for (const args of [["--arm", "team"], ["--arm", "workplace", "--worker-model", "haiku"], ["--arm", "team", "--worker-model", "x y"]]) {
+    const { status, record } = evals("--agent", agent, "--task", TASK, ...args);
+    assert.notEqual(status, 0, args.join(" "));
+    assert.equal(record, null);
+  }
+  assert.deepEqual(calls(), []);
+  const { status, output, record } = evals("--agent", agent, "--task", TASK, "--arm", "team", "--worker-model", "haiku");
+  assert.equal(status, 0, output);
+  assert.equal(record.workerModel, "haiku");
+  const [run] = record.runs;
+  assert.equal(run.arm, "team");
+  assert.ok(run.passed, JSON.stringify({ ...run, patch: "" }));
+  assert.match(run.prompt, /team\/references\/lead\.md[\s\S]*build\/SKILL\.md/);
+  const [call] = calls();
+  assert.ok(call.files.includes(".agentic/team.json") && call.files.some((path) => path.endsWith("team/references/lead.md")));
+  assert.equal(call.status, "", "team.json is committed before the agent starts");
+});

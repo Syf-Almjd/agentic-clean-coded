@@ -29,6 +29,6 @@ At setup, `--workers opencode` or `--workers codex` records the program and prin
 
 ## Will it save tokens?
 
-Sometimes. Workers help most on bulky work with clear tests. On small or unclear tasks, checking their work can cost more than doing it, so the lead does those itself. No number is promised here. Measure it on your own tasks with [the evals](../evals/README.md).
+Sometimes. Workers help most on bulky work with clear tests. On small or unclear tasks, checking their work can cost more than doing it, so the lead does those itself. No number is promised here. The [evals](../evals/README.md#measure-a-team) compare a lead alone with a lead and team. Measure it on your own tasks before you believe a number.
 
 To change the lead's model, use your agent's own setting, such as `/model` in Claude Code.

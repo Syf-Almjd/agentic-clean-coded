@@ -33,9 +33,11 @@ function setup(t, team) {
   for (const name of ["opencode", "codex"]) writeFileSync(join(bin, name), fake, { mode: 0o755 });
   const git = (...args) => spawnSync("git", args, { cwd: project, encoding: "utf8" });
   git("init", "--quiet", "--initial-branch=main");
+  git("config", "commit.gpgsign", "true"); // a signing setup must not stop the worker's commit
+  git("config", "gpg.program", "false");
   writeFileSync(join(project, "src.js"), "export const answer = 0;\n");
   git("add", ".");
-  git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "--quiet", "-m", "init");
+  git("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "init");
   mkdirSync(join(project, ".agentic"));
   if (team) writeFileSync(join(project, ".agentic/team.json"), JSON.stringify(team));
   writeFileSync(join(root, "brief.md"), "# Task: Answer Fix\nGoal: make answer 42.\n");
