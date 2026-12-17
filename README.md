@@ -4,14 +4,17 @@
   <a href="https://github.com/Syf-Almjd/agentic-clean-coded/generate"><img alt="Use this template" src="https://img.shields.io/badge/Use%20this-template-238636?style=for-the-badge&logo=github"></a>
 </p>
 
-**Use this template** to create your own copy of the installer. **Already have a project?** Paste this into your coding agent there.
+## QUICK START
+**Already have a project?** Copy this into your coding agent:
 
 ```text
 Set this up in my project, explain the commands and give me a first example.
 Follow https://raw.githubusercontent.com/Syf-Almjd/agentic-clean-coded/main/docs/setup.md
 ```
 
-## Your commands
+## What you need to know:
+
+### Your commands
 
 | In chat | What happens |
 | --- | --- |
@@ -25,10 +28,10 @@ Follow https://raw.githubusercontent.com/Syf-Almjd/agentic-clean-coded/main/docs
 
 In Codex CLI and IDE, use `$` instead of `/`. Try **`$start Add CSV export to the orders page`**.
 
-## Before bed
+### Before bed
 
 Send **`/sleep-eval`** and leave your agent running. It checks recent commits and local edits, runs relevant tests and writes findings to `.agentic/reports/`. For a recurring review, try `/sleep-eval nightly at 02:00` on an agent with scheduling.
 
-The workflow uses [Matt Pocock’s skills](https://github.com/mattpocock/skills) for interviews, test-driven development and code review.
+The workflow uses Matt Pocock’s skills and GitHub SpecKit for interviews, test-driven development and code review.
 
 [Setup guide](docs/setup.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
