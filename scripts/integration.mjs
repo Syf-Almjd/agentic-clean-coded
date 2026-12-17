@@ -12,7 +12,9 @@ import { fileURLToPath } from "node:url";
 const installer = fileURLToPath(new URL("./adopt.sh", import.meta.url));
 const integrations = { codex: ".agents", claude: ".claude", copilot: ".github" };
 
-// Maps each Spec Kit file to its contents and executable bits. Only install timestamps are normalized.
+// Maps each Spec Kit file to its contents and executable bits.
+// Install times and the order of manifest entries are normalized. The CLI lists files in directory order,
+// which differs between macOS and Linux.
 function specKit(project, directory) {
   const files = new Map();
   const skills = readdirSync(join(project, directory, "skills")).filter((name) => name.startsWith("speckit-"));
@@ -26,6 +28,11 @@ function specKit(project, directory) {
       let contents = readFileSync(join(project, path), "latin1");
       if (path.endsWith(".json")) {
         contents = contents.replace(/("(?:installed_at|updated_at)": )"[^"]*"/g, '$1"<time>"');
+      }
+      if (path.endsWith(".manifest.json")) {
+        const manifest = JSON.parse(contents);
+        manifest.files = Object.fromEntries(Object.entries(manifest.files).sort());
+        contents = JSON.stringify(manifest);
       }
       files.set(path, { contents, executable: info.mode & 0o111 });
     }

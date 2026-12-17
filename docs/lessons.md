@@ -28,3 +28,4 @@ This file merges with `merge=union`, so parallel PRs don't conflict. Append only
 - 2026-12-17 [installer] Spec Kit sat behind a separate flag and an extra CLI, so the README setup never installed it → bundle what the template promises and test the documented setup command for it (seen: 1)
 - 2026-12-17 [skills] The bundled ship skill never loaded in Claude Code because the host reserves that name → check the host's reserved command names before naming a skill (seen: 1)
 - 2026-12-17 [evals] Both eval arms sent the same prompt, so the workflow under test was installed but never used → make the treated arm follow the skill it measures and save the exact prompt (seen: 1)
+- 2026-12-17 [ci] the Spec Kit CLI writes its manifest in directory order, so output made on macOS failed the Linux comparison → compare entries, not their order (seen: 1)
