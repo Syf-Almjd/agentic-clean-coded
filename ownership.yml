@@ -2,5 +2,5 @@ shared: [work/, docs/lessons.md, docs/specs/]
 lanes:
   infra: [scripts/adopt.sh, scripts/adopt.mjs]
   tests: [scripts/adoption.test.mjs, scripts/scripts.test.mjs, scripts/integration.mjs]
-  docs: [docs/, template/, README.md, AGENTS.md, CLAUDE.md, CONTRIBUTING.md, SECURITY.md]
+  docs: [docs/, template/, workflow/, README.md, AGENTS.md, CLAUDE.md, CONTRIBUTING.md, SECURITY.md]
   maintenance: [.github/, .claude/, Makefile, scripts/, ownership.yml, .gitignore, .node-version]

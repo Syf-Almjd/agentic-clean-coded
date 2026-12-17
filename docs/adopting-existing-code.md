@@ -1,5 +1,7 @@
 # Adopt in an existing project
 
+For the seven commands in the README, use the [workflow setup guide](setup.md). The alternatives below cover the two guidance files alone and a separate Spec Kit installation.
+
 Run the installer from a separate checkout of this repository. Point it at the project root, even for a monorepo. An empty directory works too.
 
 ## Choose a setup
