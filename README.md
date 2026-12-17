@@ -9,11 +9,11 @@
 **Already have a project?** Copy this into your coding agent:
 
 ```text
-Set this up in my project, then teach me how to use it step by step.
+Set this up in my project.
 Follow https://raw.githubusercontent.com/Syf-Almjd/agentic-clean-coded/main/docs/setup.md
 ```
 
-Your agent installs the commands, then starts a short hands-on tour with a small task from your own project. Say **next**, **skip** or **stop**. Come back any time with **`/tour`**.
+Your agent installs everything and asks what you want to do first. From then on, describe what you want in plain words. The agent asks you questions in a popup, picks the commands and runs them, and checks with you before anything is pushed or deployed. Want to learn the commands? Say **tour**.
 
 Works with Claude Code, GitHub Copilot and Codex. It needs Git, Bash and Node.js. Your code and existing rules stay as they are.
 
@@ -21,7 +21,7 @@ Works with Claude Code, GitHub Copilot and Codex. It needs Git, Bash and Node.js
 
 ### Your commands
 
-Type `/start Add CSV export to the orders page` and follow the steps. Skip any you don't need.
+You never have to type these. The agent runs them for you. To drive it yourself, type `/start Add CSV export to the orders page` and follow the steps.
 
 | In chat | What happens |
 | --- | --- |
@@ -34,8 +34,6 @@ Type `/start Add CSV export to the orders page` and follow the steps. Skip any y
 | `/sleep-eval` | Review the last 24 hours and leave a morning report. |
 
 In Codex, use `$` instead of `/`, such as `$start`.
-
-Each reply ends with a short summary and the command to use next. When a decision is yours, the agent asks with a question popup.
 
 ### When you need them
 
