@@ -14,7 +14,7 @@ const snippet = guardrails + "hooks-to-merge.json";
 const lines = (output) => output.split("\n");
 
 test("the catalog offers exactly the categories in the contract", () => {
-  assert.deepEqual(Object.keys(catalog).sort(), ["compression", "design", "diagrams", "memory", "research"]);
+  assert.deepEqual(Object.keys(catalog).sort(), ["compression", "design", "diagrams", "memory", "research", "workers"]);
 });
 
 for (const [agent, folder] of Object.entries(agents)) {

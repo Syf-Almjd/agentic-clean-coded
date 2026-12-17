@@ -8,6 +8,10 @@ Say "set up a team" or run `/team` (`$team` in Codex). The lead asks a few quest
 | --- | --- | --- |
 | None | Nothing | The default. The lead does everything. |
 | Host | Nothing | The host's own cheaper models, such as Sonnet or Haiku in Claude Code. |
+| External, opencode | `npm install -g opencode-ai@1.19.6`, `OPENROUTER_API_KEY` | OpenRouter models, including free ones. Workers can only read and edit files in their own worktree. |
+| External, Codex | `npm install -g @openai/codex@0.178.0`, `OPENROUTER_API_KEY` for OpenRouter | Workers run in Codex's sandbox without network access, so they can run tests. OpenAI models or OpenRouter. |
+
+At setup, `--workers opencode` or `--workers codex` records the program and prints its install command. The installer never downloads it.
 
 ## How the lead keeps it accurate
 
@@ -16,6 +20,12 @@ Say "set up a team" or run `/team` (`$team` in Codex). The lead asks a few quest
 - The lead reads every diff and runs the tests itself. A worker's report is a claim, not evidence.
 - After three failed rounds, or when a worker hits a rate limit, the lead does the task itself and tells you.
 - The lead asks you before any push, merge or deploy.
+
+## Free and cheap models
+
+- Some OpenRouter providers keep or train on prompts, mostly for free models. You can require zero data retention in your OpenRouter privacy settings.
+- Free models allow 50 requests a day until your account has bought 10 credits, then 1,000. One feature can use many requests. When a worker hits a limit, the lead does the task itself.
+- Your key stays in your shell environment. Never put it in a project file.
 
 ## Will it save tokens?
 

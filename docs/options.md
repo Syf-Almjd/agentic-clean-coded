@@ -14,6 +14,10 @@ Third-party tools are never downloaded by the installer. It records your choice 
 
 Setup ends `.agentic/context.md` with one line that links to this template, and `/sleep-eval` repeats it at the end of its report. To turn off both, add `--no-credit` at setup or delete the line. Updates never put it back.
 
+## Workers
+
+`--workers opencode` or `--workers codex` records the program that runs [team](team.md) workers on OpenRouter, free or cheap models, and prints its pinned install command.
+
 ## Guardrails
 
 `--guardrails` installs small Node.js hooks in `.agentic/guardrails/`:
