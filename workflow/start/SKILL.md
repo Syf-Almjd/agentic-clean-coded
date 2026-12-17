@@ -19,7 +19,7 @@ A broken behavior with an unknown cause goes to debug. An open question about fe
 
 ## Interview
 
-For Lite and Spec, use Matt Pocock's [grill-me](references/grill-me.md) interview. Its entire implementation delegates to [grilling](references/grilling.md), so read and apply that file directly. Look up facts locally when delegation is unavailable. Focus each round on decisions that affect observable behavior, boundaries or compatibility. Give a recommended answer and a concrete example for each. Ask whether each requested part needs to exist, and name the smallest version that meets the goal.
+For Lite and Spec, use Matt Pocock's [grill-me](references/grill-me.md) interview. Its entire implementation delegates to [grilling](references/grilling.md), so read and apply that file directly. Look up facts locally when delegation is unavailable. Focus each round on decisions that affect observable behavior, boundaries or compatibility. Ask with the host's question tool if it has one. Give a recommended answer and a concrete example for each. Ask whether each requested part needs to exist, and name the smallest version that meets the goal.
 
 If the task changes a screen, read the design-rules skill and add its design read to the brief: who uses the surface, for what, which existing system applies and what it must not look like.
 

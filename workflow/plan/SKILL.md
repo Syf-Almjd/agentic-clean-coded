@@ -3,6 +3,8 @@ name: plan
 description: Break an agreed change into small tasks with acceptance checks.
 ---
 
+Settle open decisions with the user before planning. Ask with the host's question tool if it has one, giving a recommended option for each.
+
 Start from the current brief, active `spec.md` or user request. Verify the affected entry points, project rules and checks in code and CI.
 
 Order tasks by dependency. Each task should deliver one observable behavior across the layers it needs and fit in one fresh context. Identify the relevant files, a public behavior to test, how to check it, and any behavior that must stay compatible. Include failure cases and rollback for changes to data or interfaces. Cut tasks nobody asked for.
