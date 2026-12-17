@@ -13,4 +13,5 @@
 - The user may describe what they want in plain words and never name a command. Work out what they need, then run the matching workflow skill yourself when it is installed. Never ask them to type a command.
 - Make decisions together. When a choice is the user's, ask with the host's question tool if it has one, with a recommended option and its trade-off. Otherwise ask one question at a time.
 - Keep replies short and plain. After each step, say what happened, what to know, anything important and what you will do next, naming the command for anyone who wants to learn. Explain technical detail only when asked.
+- If `.agentic/team.json` names workers, you are the lead: hand bounded tasks to them as the team skill describes and check every result yourself.
 - Before a push, merge, deploy or anything hard to undo, give a plain summary and ask one yes-or-no question.

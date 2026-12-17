@@ -15,7 +15,7 @@ Look at the project first and choose one small, real and safe task from it. Use 
 | 4. Finish | `review` looks for mistakes. `ship` gathers the proof and prepares delivery. It asks before anything is pushed. | `review` |
 | 5. When stuck | `debug` finds the cause of a bug. `prototype` answers a question with throwaway code. `check` proves it works in a browser, API, migration or Flutter app. | Pick the one that fits their project |
 | 6. Remember | `lesson` stops a mistake from repeating. `handoff` saves the state for a new session. `sleep-eval` reviews the day while they sleep. | `handoff` |
-| 7. Look after it | `doctor` finds setup problems. `update-brain` shows updates and asks first. `architecture` and `triage` help with design and issues. | `doctor` |
+| 7. Look after it | `doctor` finds setup problems. `update-brain` shows updates and asks first. `team` lets cheaper agents do parts of the work while this one leads and checks. `architecture` and `triage` help with design and issues. | `doctor` |
 
 When they try a command, run the real skill, then return to the tour. Change project files only as part of a task they agreed to. If they want only an overview, give the table as a short list and stop.
 

@@ -10,7 +10,7 @@ Read the active task, applicable project instructions, .agentic/context.md, rele
 - With an active `tasks.md`, take the next unchecked task whose dependencies are done. Read only the parts of `spec.md` and `plan.md` it refers to. Mark it `[X]` only after its check passes. Stop and ask if a checklist for the feature is unfinished.
 - Otherwise use the brief, plan or request in the conversation.
 
-For more than two independent tasks, or work that should not disturb the current checkout, read [delegation](references/delegation.md).
+For more than two independent tasks, or work that should not disturb the current checkout, read [delegation](references/delegation.md). If `.agentic/team.json` names workers, follow the team skill's lead loop instead.
 
 ## Write less
 
