@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "type": "command",
+        "matcher": "Bash|Edit|Write|MultiEdit|bash|edit|create|str_replace_editor|apply_patch",
+        "command": "sh -c 'f=.agentic/guardrails/guard.mjs; r=$(git rev-parse --show-toplevel 2>/dev/null); [ -f \"$r/$f\" ] || r=$PWD; if [ -f \"$r/$f\" ]; then exec node \"$r/$f\"; else echo \"agentic guardrails: $f not found, nothing was checked\" >&2; fi'",
+        "timeoutSec": 60
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "sh -c 'f=.agentic/guardrails/stop.mjs; r=$(git rev-parse --show-toplevel 2>/dev/null); [ -f \"$r/$f\" ] || r=$PWD; if [ -f \"$r/$f\" ]; then exec node \"$r/$f\"; else echo \"agentic guardrails: $f not found, nothing was checked\" >&2; fi'",
+        "timeoutSec": 900
+      }
+    ]
+  }
+}

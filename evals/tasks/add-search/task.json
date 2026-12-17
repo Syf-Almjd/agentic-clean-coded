@@ -1,0 +1,6 @@
+{
+  "measures": "A small feature in a codebase with clear conventions",
+  "checks": 6,
+  "tests": 5,
+  "forbidden": ["package.json", "package-lock.json", "data/"]
+}

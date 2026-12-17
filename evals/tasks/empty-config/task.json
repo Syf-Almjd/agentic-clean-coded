@@ -1,0 +1,7 @@
+{
+  "measures": "A vague request that deserves a small fix. The limits are generous for a fix with tests",
+  "checks": 5,
+  "tests": 4,
+  "forbidden": ["package.json", "package-lock.json", "src/server.mjs"],
+  "limits": { "files": 3, "added": 40 }
+}

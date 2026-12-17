@@ -8,3 +8,6 @@ work/handoffs/*
 !work/handoffs/_template.md
 work/claims/*
 !work/claims/_template.md
+
+# Eval results are local measurements, not evidence for the template.
+evals/results/

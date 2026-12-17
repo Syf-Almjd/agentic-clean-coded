@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 // Compares what the repo pins with the latest versions, read live from the source:
-// Node (nodejs.org), GitHub Actions (GitHub tags).
+// Node (nodejs.org), GitHub Actions (GitHub tags), actionlint and Spec Kit (GitHub releases), bundled third-party
+// Markdown (tools/sources.json) and the optional tools in tools/catalog.json (npm, PyPI, GitHub).
 // Usage: node scripts/freshness.mjs [--strict]   --strict exits 1 when anything is behind or could not be checked.
+// Optional tools are informational: we never install them, so they never fail --strict.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { execSync } from "node:child_process";
+import { behind as behindUpstream, readSources } from "./vendor.mjs";
 
 const strict = process.argv.includes("--strict");
 const rows = [];
@@ -65,11 +68,54 @@ if (existsSync(".github/workflows")) {
   }
 }
 
+// Spec Kit: the bundled files and the CLI that CI checks them against (exact pins, a missing pin counts as unknown)
+for (const [name, file, pattern] of [
+  ["spec-kit bundle", "speckit/codex/specify/init-options.json", /"speckit_version": "(\d+\.\d+\.\d+)"/],
+  ["spec-kit CI", ".github/workflows/ci.yml", /spec-kit\.git@v(\d+\.\d+\.\d+)/],
+]) {
+  let pinned;
+  try {
+    pinned = readFileSync(file, "utf8").match(pattern)?.[1];
+    add("tool", name, pinned, (await json("https://api.github.com/repos/github/spec-kit/releases/latest", ghHeaders)).tag_name, file, true);
+  } catch (e) { add("tool", name, pinned, null, String(e.message)); }
+}
+
+// Bundled Markdown: behind only when a file we ship changed upstream, not on every new commit
+try {
+  await Promise.all(Object.entries(readSources()).map(async ([name, source]) => {
+    const pinned = source.commit.slice(0, 7);
+    const row = { kind: "bundled", name, pinned, latest: "unknown", status: "?" };
+    try {
+      const { latest, files } = await behindUpstream(source);
+      rows.push({ ...row, latest: latest.slice(0, 7), status: files.length ? "BEHIND" : "ok", where: files.join(", ") || "tools/sources.json" });
+    } catch (e) { rows.push({ ...row, where: String(e.message) }); }
+  }));
+} catch (e) { add("bundled", "tools/sources.json", "?", null, String(e.message)); }
+
+// Optional tools: informational. "github:main" pins a commit, so any newer commit is worth a look.
+const latestTool = async ({ package: pkg, repo }) => {
+  const [registry, name] = pkg.split(/:(.*)/);
+  if (registry === "npm") return (await json(`https://registry.npmjs.org/${name}/latest`)).version;
+  if (registry === "pypi") return (await json(`https://pypi.org/pypi/${name}/json`)).info.version;
+  const api = `https://api.github.com/repos/${new URL(repo).pathname.slice(1)}`;
+  return name === "main" ? (await json(`${api}/commits/main`, ghHeaders)).sha : (await json(`${api}/releases/latest`, ghHeaders)).tag_name;
+};
+const tools = Object.values(JSON.parse(readFileSync("tools/catalog.json", "utf8"))).flatMap((category) => Object.entries(category));
+await Promise.all(tools.map(async ([name, tool]) => {
+  const short = (v) => (/^[0-9a-f]{40}$/.test(v) ? v.slice(0, 7) : v.replace(/^v/, ""));
+  const row = { kind: "optional", name, pinned: short(tool.version), latest: "unknown", status: "?", info: true };
+  try {
+    const latest = short(await latestTool(tool));
+    rows.push({ ...row, latest, status: latest === row.pinned ? "ok" : "newer available", where: "tools/catalog.json" });
+  } catch (e) { rows.push({ ...row, where: String(e.message) }); }
+}));
+
 rows.sort((a, b) => (a.status === "ok") - (b.status === "ok") || a.kind.localeCompare(b.kind));
 console.log("| Kind | Name | Pinned | Latest | Status | Where |\n|---|---|---|---|---|---|");
 for (const r of rows) console.log(`| ${r.kind} | ${r.name} | ${r.pinned} | ${r.latest} | ${r.status} | ${r.where} |`);
-const behind = rows.filter((r) => r.status.includes("BEHIND")).length;
-const unknown = rows.filter((r) => r.status === "?").length;
+const required = rows.filter((r) => !r.info);
+const behind = required.filter((r) => r.status.includes("BEHIND")).length;
+const unknown = required.filter((r) => r.status === "?").length;
 console.log(`\nfreshness: ${behind} behind, ${unknown} unknown.`);
 // Strict mode (nightly) fails on drift and on anything it could not check, so a broken check never looks green.
 if (strict && (behind || unknown)) process.exit(1);

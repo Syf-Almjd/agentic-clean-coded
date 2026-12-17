@@ -1,0 +1,104 @@
+{
+  "design": {
+    "impeccable": {
+      "title": "Impeccable",
+      "repo": "https://github.com/pbakaus/impeccable",
+      "license": "Apache-2.0",
+      "version": "4.13.16",
+      "package": "npm:impeccable",
+      "install": {
+        "claude": "npx impeccable@4.13.16 install --providers=claude --scope=project",
+        "codex": "npx impeccable@4.13.16 install --providers=codex --scope=project",
+        "copilot": "npx impeccable@4.13.16 install --providers=copilot --scope=project"
+      },
+      "detect": ["skill:impeccable"],
+      "notes": "Best for products that already have an interface. Downloads an engine binary and offers an edit hook."
+    },
+    "taste": {
+      "title": "Taste",
+      "repo": "https://github.com/Leonxlnx/taste-skill",
+      "license": "MIT",
+      "version": "2.5.1",
+      "package": "github:v2.5.1",
+      "install": "d=$(mktemp -d) && git clone --depth 1 --branch v2.5.1 https://github.com/Leonxlnx/taste-skill \"$d\" && mkdir -p {skills} && cp -R \"$d/skills/taste-skill\" {skills}/design-taste-frontend",
+      "detect": ["skill:design-taste-frontend", "skill:taste-skill"],
+      "notes": "For landing pages, portfolios and redesigns, not dashboards or multi-step product screens. Needs Node 22+ and Chrome. Adds its own Stop hook."
+    },
+    "pro-max": {
+      "title": "UI/UX Pro Max",
+      "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "license": "MIT",
+      "version": "2.15.0",
+      "package": "npm:ui-ux-pro-max-cli",
+      "install": {
+        "claude": "npx ui-ux-pro-max-cli@2.15.0 init --ai claude",
+        "codex": "npx ui-ux-pro-max-cli@2.15.0 init --ai codex",
+        "copilot": "npx ui-ux-pro-max-cli@2.15.0 init --ai copilot"
+      },
+      "detect": ["skill:ui-ux-pro-max"],
+      "notes": "For new products without a design system. Needs Python 3."
+    }
+  },
+  "research": {
+    "graphify": {
+      "title": "Graphify",
+      "repo": "https://github.com/Graphify-Labs/graphify",
+      "license": "Apache-2.0",
+      "version": "0.9.130",
+      "package": "pypi:graphifyy",
+      "install": {
+        "claude": "uv tool install graphifyy==0.9.130 && graphify install --project",
+        "codex": "uv tool install graphifyy==0.9.130 && graphify install --project --platform codex",
+        "copilot": "uv tool install graphifyy==0.9.130 && graphify install --project --platform copilot"
+      },
+      "detect": ["bin:graphify"],
+      "notes": "Needs Python 3.11.5+ and uv. The graph is a map: check any INFERRED edge in the source before acting on it."
+    }
+  },
+  "diagrams": {
+    "archify": {
+      "title": "Archify",
+      "repo": "https://github.com/tt-a1i/archify",
+      "license": "Apache-2.0",
+      "version": "3.3.5",
+      "package": "github:v3.3.5",
+      "install": "d=$(mktemp -d) && git clone --depth 1 --branch v3.3.5 https://github.com/tt-a1i/archify \"$d\" && mkdir -p {skills} && cp -R \"$d/archify\" {skills}/archify",
+      "detect": ["skill:archify"],
+      "notes": "Engineering diagrams checked against source. Keep the JSON in the repository and treat the HTML as generated."
+    },
+    "diagram-design": {
+      "title": "Diagram Design",
+      "repo": "https://github.com/cathrynlavery/diagram-design",
+      "license": "MIT",
+      "version": "f2013f5efdaedc65706aaf4fecedce7687c1223e",
+      "package": "github:main",
+      "install": "d=$(mktemp -d) && git clone https://github.com/cathrynlavery/diagram-design \"$d\" && git -C \"$d\" checkout -q f2013f5efdaedc65706aaf4fecedce7687c1223e && mkdir -p {skills} && cp -R \"$d/skills/diagram-design\" {skills}/diagram-design",
+      "detect": ["skill:diagram-design"],
+      "notes": "Editorial diagrams for docs, posts and decks. Not evidence about the code."
+    }
+  },
+  "memory": {
+    "claude-mem": {
+      "title": "claude-mem",
+      "repo": "https://github.com/thedotmack/claude-mem",
+      "license": "Apache-2.0",
+      "version": "17.13.0",
+      "package": "npm:claude-mem",
+      "install": "npx claude-mem@17.13.0 install",
+      "detect": ["home:.claude-mem"],
+      "notes": "Personal and automatic: it records sessions on your machine and uses a second model. Usage analytics are on by default; run npx claude-mem telemetry disable to stop them. Repository memory always wins."
+    }
+  },
+  "compression": {
+    "headroom": {
+      "title": "Headroom",
+      "repo": "https://github.com/headroomlabs-ai/headroom",
+      "license": "Apache-2.0",
+      "version": "0.46.0",
+      "package": "pypi:headroom-ai",
+      "install": "uv tool install --python 3.13 'headroom-ai[all]==0.46.0'",
+      "detect": ["bin:headroom"],
+      "notes": "A local proxy that sees your prompts and model traffic. Start it per session with headroom wrap. Use one compression proxy at a time, and measure it on your own tasks."
+    }
+  }
+}

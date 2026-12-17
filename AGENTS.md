@@ -2,7 +2,7 @@
 
 Read docs/hard-rules.md, docs/architecture.md and docs/lessons.md first.
 Check work/claims/ and resume work/handoffs/<branch>.md if present (replace slashes with dashes).
-This file guides maintainers. The base guidance lives in template/ and optional project skills live in workflow/.
+This file guides maintainers. The base guidance lives in template/ and optional project skills live in workflow/. The bundled Spec Kit lives in speckit/ and changes only with make speckit. Opt-in hooks live in guardrails/, optional tools in tools/catalog.json and golden tasks in evals/.
 
 - This repository is a template. Specs, handoffs and claims are local and ignored by Git. Never commit them.
 - Record scope and acceptance checks in docs/specs/. Coordinate lanes in ownership.yml with make claim task=ID lane=LANE.
