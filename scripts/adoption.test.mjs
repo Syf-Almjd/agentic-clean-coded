@@ -142,7 +142,7 @@ for (const [agent, folder] of Object.entries(agents)) {
 test("every skill the contract names ships in workflow/", () => {
   assert.deepEqual(skillFolders, [
     "architecture", "build", "check", "debug", "design-rules", "doctor", "handoff", "lesson", "plan", "prototype",
-    "research", "review", "ship", "sleep-eval", "start", "tour", "triage", "update-brain",
+    "research", "review", "ship", "sleep-eval", "start", "team", "tour", "triage", "update-brain",
   ]);
 });
 

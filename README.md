@@ -49,6 +49,7 @@ In Codex, use `$` instead of `/`, such as `$start`.
 | `/lesson` | Record a mistake so it does not happen again. |
 | `/doctor` | Find problems in the setup. |
 | `/update-brain` | Update everything. Shows each change and asks first. |
+| `/team` | Let cheaper agents do parts of the work while your main agent leads and checks everything. See [team](docs/team.md). |
 
 ### Small change or big feature
 
