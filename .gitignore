@@ -1,3 +1,10 @@
 .env
 .DS_Store
 node_modules/
+
+# This repository is a template, so maintainer records stay local.
+docs/specs/
+work/handoffs/*
+!work/handoffs/_template.md
+work/claims/*
+!work/claims/_template.md

@@ -10,4 +10,4 @@
 8. The orchestrator delegates implementation. Escalate unclear scope, exhausted budgets and fixes failing three rounds.
 9. Check upstream releases before changing versions. Document any new dependency.
 10. Require one risk label per PR, review and green checks. Fix failures without bypassing checks. Bound every CI job.
-11. Update related docs, lessons and handoffs with the change.
+11. Update related docs and lessons with the change. Keep specs, handoffs and claims local; never commit them.

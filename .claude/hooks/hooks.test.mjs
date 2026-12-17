@@ -2,9 +2,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const hooks = fileURLToPath(new URL(".", import.meta.url));
@@ -89,4 +89,59 @@ test("stop reminder fires once when code changed without a handoff", () => {
   mkdirSync(join(dir, "work/handoffs"), { recursive: true });
   writeFileSync(join(dir, "work/handoffs/sam-012-login.md"), "done");
   assert.equal(go(), "");
+});
+
+// The handoff is ignored by Git here, so `git status` never lists it. Times are epoch seconds.
+const HANDOFF = "work/handoffs/sam-012-login.md";
+const T = 1_700_000_000;
+
+function ignoredHandoffRepo(files) {
+  const dir = repo();
+  writeFileSync(join(dir, ".gitignore"), "work/handoffs/*\n!work/handoffs/_template.md\n");
+  for (const [path, mtime] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), `contents of ${path}\n`);
+    utimesSync(join(dir, path), mtime, mtime);
+  }
+  assert.equal(spawnSync("git", ["check-ignore", "-q", HANDOFF], { cwd: dir }).status, 0, "handoff must be ignored");
+  return dir;
+}
+
+// Every path outside .git with its contents and mtime.
+const tree = (dir) => readdirSync(dir, { recursive: true })
+  .filter((p) => p !== ".git" && !p.startsWith(".git/"))
+  .sort()
+  .map((p) => {
+    const s = statSync(join(dir, p));
+    return [p, s.isFile() ? readFileSync(join(dir, p), "utf8") : null, s.isFile() ? s.mtimeMs : null];
+  });
+
+// Runs the stop hook, requiring a clean exit (a crash must not pass as "quiet") and an untouched tree.
+function stop(dir) {
+  const before = tree(dir);
+  const r = spawnSync("node", [join(hooks, "stop-reminder.mjs")], { input: "{}", env: { ...process.env, CLAUDE_PROJECT_DIR: dir }, encoding: "utf8" });
+  assert.deepEqual(tree(dir), before, "stop hook must not change the project");
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stderr, "");
+  return r.stdout;
+}
+
+test("stop reminder fires when the ignored handoff is older than changed code", () => {
+  assert.match(stop(ignoredHandoffRepo({ [HANDOFF]: T, "src/app.ts": T + 60 })), /"decision":"block"/);
+  // Newer than one changed file is not enough: the newest one counts, in either listing order.
+  assert.match(stop(ignoredHandoffRepo({ "src/a.ts": T, [HANDOFF]: T + 60, "src/b.ts": T + 120 })), /"decision":"block"/);
+  assert.match(stop(ignoredHandoffRepo({ "src/a.ts": T + 120, [HANDOFF]: T + 60, "src/b.ts": T })), /"decision":"block"/);
+});
+
+test("stop reminder stays quiet when the ignored handoff is at least as new as the newest code", () => {
+  assert.equal(stop(ignoredHandoffRepo({ "src/a.ts": T, "src/b.ts": T + 60, [HANDOFF]: T + 60 })), "");
+  assert.equal(stop(ignoredHandoffRepo({ "src/a.ts": T, "src/b.ts": T + 60, [HANDOFF]: T + 120 })), "");
+  // A later docs edit is not code, so it does not make the handoff stale.
+  assert.equal(stop(ignoredHandoffRepo({ "src/a.ts": T, [HANDOFF]: T + 60, "docs/notes.md": T + 120 })), "");
+});
+
+test("stop reminder fires when the ignored handoff is missing", () => {
+  assert.match(stop(ignoredHandoffRepo({ "src/app.ts": T })), /"decision":"block"/);
+  // Another branch's handoff does not count.
+  assert.match(stop(ignoredHandoffRepo({ "src/app.ts": T, "work/handoffs/other.md": T + 60 })), /"decision":"block"/);
 });
