@@ -35,6 +35,8 @@ Type `/start Add CSV export to the orders page` and follow the steps. Skip any y
 
 In Codex, use `$` instead of `/`, such as `$start`.
 
+Each reply ends with a short summary and the command to use next. When a decision is yours, the agent asks with a question popup.
+
 ### When you need them
 
 | In chat | What happens |
