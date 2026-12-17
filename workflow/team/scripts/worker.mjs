@@ -139,7 +139,7 @@ async function main() {
   const changed = git(worktree, 'diff', '--cached', '--name-only', '-z').split('\0').filter(Boolean);
   const blocked = changed.filter(path => protectedPaths.some(pattern => pattern.test(path)));
   if (changed.length) {
-    git(worktree, '-c', 'user.name=agentic worker', '-c', 'user.email=worker@agentic.invalid', 'commit', '--quiet', '--no-verify', '-m', 'worker: ' + brief.id);
+    git(worktree, '-c', 'user.name=agentic worker', '-c', 'user.email=worker@agentic.invalid', '-c', 'commit.gpgsign=false', 'commit', '--quiet', '--no-verify', '-m', 'worker: ' + brief.id);
   }
   const status = result.timedOut ? 'timeout' : result.status !== 0 ? 'error' : blocked.length ? 'protected' : changed.length ? 'ok' : 'no-changes';
   const report = {

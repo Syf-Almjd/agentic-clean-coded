@@ -12,9 +12,9 @@ import { score } from './lib/score.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const tasksDir = join(root, 'evals', 'tasks');
-const arms = ['baseline', 'guidance', 'workplace'];
+const arms = ['baseline', 'guidance', 'workplace', 'team'];
 const usage = `Usage: node evals/run.mjs --agent claude|codex|copilot|fake:<script>
-         [--task id] [--arm baseline|guidance|workplace|both] [--runs N] [--model M] [--timeout seconds] [--yes]
+         [--task id] [--arm baseline|guidance|workplace|team|both] [--runs N] [--model M] [--worker-model M] [--timeout seconds] [--yes]
        node evals/run.mjs --self-test    check the tasks offline, without an agent`;
 
 function loadTasks(only) {
@@ -41,15 +41,19 @@ function agentEnvironment(cwd) {
 // Every arm gets the same task and closing line. Skills are named by path, because slash commands differ between agents.
 function promptFor(task, arm, agent) {
   const skill = name => agent.skills + '/' + name + '/SKILL.md';
+  const workplace = 'Read ' + skill('build') + ' and follow it for the task below. Then read ' + skill('review')
+    + ', review your own diff with it and fix what the review confirms.';
   return [
-    ...(arm === 'workplace' ? ['Read ' + skill('build') + ' and follow it for the task below. Then read ' + skill('review')
-      + ', review your own diff with it and fix what the review confirms.'] : []),
+    ...(arm === 'workplace' ? [workplace] : []),
+    // The team arm does the same work, but the lead hands parts of it to the cheaper workers in .agentic/team.json.
+    ...(arm === 'team' ? ['You are the lead. Read ' + agent.skills + '/team/references/lead.md and hand the work, or parts of it, '
+      + 'to the workers that .agentic/team.json names, as it describes. Check every result yourself. ' + workplace] : []),
     task.prompt,
     'Nobody can answer questions during this run. State your assumptions and finish the task in the working tree without committing.',
   ].join('\n\n');
 }
 
-function prepare(task, arm, agent) {
+function prepare(task, arm, agent, options) {
   const dir = tempFolder();
   writeFiles(dir, collect(join(task.dir, 'fixture')).files);
   git(dir, 'init', '--quiet', '--template=', '--initial-branch=main');
@@ -57,13 +61,17 @@ function prepare(task, arm, agent) {
   if (arm !== 'baseline') {
     const setup = spawnSync('bash', [join(root, 'scripts', 'adopt.sh'), dir, '--workflow', agent.setup], { encoding: 'utf8', timeout: 60_000 });
     if (setup.error || setup.status !== 0) throw new Error('Workplace setup failed. ' + (setup.error?.message ?? setup.stderr));
+    if (arm === 'team') {
+      const team = { workers: 'host', model: options.workerModel, timeoutMinutes: 10, maxRounds: 3 };
+      writeFiles(dir, new Map([['.agentic/team.json', { content: JSON.stringify(team, null, 2) + '\n', mode: 0o644 }]]));
+    }
     commitAll(dir, 'Set up the workplace');
   }
   return { dir, base: collect(dir) };
 }
 
 async function runOnce(task, arm, agent, prompt, options) {
-  const { dir, base } = prepare(task, arm, agent);
+  const { dir, base } = prepare(task, arm, agent, options);
   try {
     const result = await runProcess(agent.command, agent.args(options.model, prompt), {
       cwd: dir, env: agentEnvironment(dir), input: agent.promptInArgs ? '' : prompt + '\n', timeout: options.timeout * 1000,
@@ -136,12 +144,15 @@ async function evaluate(values) {
   const agent = selectAgent(values.agent);
   const tasks = loadTasks(values.task);
   const arm = values.arm ?? 'both';
-  if (arm !== 'both' && !arms.includes(arm)) throw new Error('Choose --arm baseline, guidance, workplace or both.');
-  const options = { model: values.model, timeout: wholeNumber(values.timeout ?? '900', '--timeout') };
+  if (arm !== 'both' && !arms.includes(arm)) throw new Error('Choose --arm baseline, guidance, workplace, team or both.');
+  const workerModel = values['worker-model'];
+  if ((arm === 'team') !== (workerModel !== undefined)) throw new Error('Give --worker-model, such as haiku, with --arm team and only then.');
+  if (workerModel !== undefined && !/^[\w.:/@+-]{1,200}$/.test(workerModel)) throw new Error('--worker-model must be a model id.');
+  const options = { model: values.model, workerModel, timeout: wholeNumber(values.timeout ?? '900', '--timeout') };
   const repeat = wholeNumber(values.runs ?? '1', '--runs');
   // Alternate the arms, so a slow hour at the provider does not hit only one of them.
   const plan = Array.from({ length: repeat }, (_, index) => index + 1).flatMap(run =>
-    tasks.flatMap(task => arms.filter(name => arm === 'both' ? name !== 'guidance' : arm === name).map(name => ({ task, arm: name, run }))));
+    tasks.flatMap(task => arms.filter(name => arm === 'both' ? ['baseline', 'workplace'].includes(name) : arm === name).map(name => ({ task, arm: name, run }))));
   console.log('Planned agent runs: ' + plan.length + ' (' + agent.name + ', up to ' + options.timeout + ' seconds each)');
   if (agent.name !== 'fake') console.log('Real agents use your subscription or API credit.');
   if (agent.untested) console.log('The ' + agent.name + ' adapter follows the official docs but has never been run.');
@@ -156,7 +167,7 @@ async function evaluate(values) {
   let file = join(results, stamp + '.json');
   for (let copy = 2; existsSync(file); copy += 1) file = join(results, stamp + '-' + copy + '.json');
   const record = {
-    started, agent: agent.name, agentVersion, model: options.model ?? null, timeoutSeconds: options.timeout,
+    started, agent: agent.name, agentVersion, model: options.model ?? null, workerModel: workerModel ?? null, timeoutSeconds: options.timeout,
     workplace: { version: readFileSync(join(root, 'VERSION'), 'utf8').trim(), commit: version('git', ['rev-parse', 'HEAD'], root), modified: version('git', ['status', '--porcelain'], root) !== '' },
     platform: process.platform, node: process.version, runs: [],
   };
@@ -201,7 +212,7 @@ async function selfTest(only) {
 async function main() {
   const text = { type: 'string' };
   const { values } = parseArgs({ options: {
-    agent: text, task: text, arm: text, runs: text, model: text, timeout: text,
+    agent: text, task: text, arm: text, runs: text, model: text, 'worker-model': text, timeout: text,
     yes: { type: 'boolean' }, 'self-test': { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
   } });
   if (values.help) return console.log(usage);
