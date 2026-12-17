@@ -32,6 +32,6 @@ In Codex CLI and IDE, use `$` instead of `/`. Try **`$start Add CSV export to th
 
 Send **`/sleep-eval`** and leave your agent running. It checks recent commits and local edits, runs relevant tests and writes findings to `.agentic/reports/`. For a recurring review, try `/sleep-eval nightly at 02:00` on an agent with scheduling.
 
-The workflow uses Matt Pocock’s skills and GitHub SpecKit for interviews, test-driven development and code review.
+The workflow uses Matt Pocock’s skills for interviews, test-driven development and code review. [GitHub Spec Kit](docs/adopting-existing-code.md) is a separate, optional setup.
 
 [Setup guide](docs/setup.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)

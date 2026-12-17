@@ -4,6 +4,7 @@ Read docs/hard-rules.md, docs/architecture.md and docs/lessons.md first.
 Check work/claims/ and resume work/handoffs/<branch>.md if present (replace slashes with dashes).
 This file guides maintainers. The base guidance lives in template/ and optional project skills live in workflow/.
 
+- This repository is a template. Specs, handoffs and claims are local and ignored by Git. Never commit them.
 - Record scope and acceptance checks in docs/specs/. Coordinate lanes in ownership.yml with make claim task=ID lane=LANE.
 - The orchestrator delegates feature code and tests separately, reviews the diff against the spec and coordinates fixes. Stop after three failed rounds or when the budget is exceeded.
 - Keep the installer dependency-free. Check upstream docs, release notes and versions before changing pins.

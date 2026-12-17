@@ -17,4 +17,4 @@ Person: $(git config user.name || echo unknown)   Agent: ${AGENT_MODEL:-unknown}
 Claimed: $(date -u +%Y-%m-%dT%H:%MZ)   Budget: ${budget}h
 Spec: docs/specs/${task%%-*}-*.md
 CLAIM
-echo "Claimed $task on lane $lane. Commit and push work/claims/$task.md now so others see it."
+echo "Claimed $task on lane $lane. work/claims/$task.md stays local; tell others which lane you hold."
