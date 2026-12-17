@@ -15,10 +15,20 @@ jobs:
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - name: Count
+        shell: bash   # adds pipefail, so a failed search stops the job
         run: |
-          search() { gh api --paginate -X GET search/code -f per_page=100 -f q="$1"; }
+          # Code search often answers 429 at first. Wait it out a few times, then give up.
+          search() {
+            for wait in 35 65 0; do
+              gh api --paginate -X GET search/code -f per_page=100 -f q="$1" && return
+              [ "$wait" = 0 ] || sleep "$wait"
+            done
+            return 1
+          }
           # A token that cannot search other repositories finds nothing, which must not read as zero users.
-          search 'specify repo:github/spec-kit filename:README.md' | jq -es 'map(.total_count) | add > 0'
+          search 'specify repo:github/spec-kit filename:README.md' > control.json
+          jq -es 'map(.total_count) | add > 0' control.json
+          sleep 10
           search '"Syf-Almjd/agentic-clean-coded" filename:workplace.json path:.agentic -user:Syf-Almjd' > found.json
           jq -es 'length > 0 and all(.[]; .incomplete_results == false)' found.json
           jq -s '[.[].items[] | select(.path == ".agentic/workplace.json") | .repository.full_name] | unique | length
