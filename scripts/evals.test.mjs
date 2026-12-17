@@ -12,6 +12,19 @@ import { cleanEnv } from "./guardrails-helpers.mjs";
 const repository = fileURLToPath(new URL("../", import.meta.url));
 const taskIds = readdirSync(join(repository, "evals/tasks"), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
 const TASK = taskIds[0];
+
+function escapeForInlineJs(value) {
+  return JSON.stringify(value).replace(/[<>/\u2028\u2029]/g, (ch) => {
+    switch (ch) {
+      case "<": return "\\u003C";
+      case ">": return "\\u003E";
+      case "/": return "\\u002F";
+      case "\u2028": return "\\u2028";
+      case "\u2029": return "\\u2029";
+      default: return ch;
+    }
+  });
+}
 let root;
 let checkout;
 
@@ -152,9 +165,9 @@ test("forbidden changes fail a run that otherwise passes", () => {
 
 test("a timeout stops the agent and its children and is not a pass", async () => {
   const marker = join(root, "survived");
-  const child = `setTimeout(() => require("node:fs").writeFileSync(${JSON.stringify(marker)}, ""), 4000)`;
+  const child = `setTimeout(() => require("node:fs").writeFileSync(${escapeForInlineJs(marker)}, ""), 4000)`;
   const start = Date.now();
-  const { run, output } = one(`solve(); spawn(process.execPath, ["-e", ${JSON.stringify(child)}]); setInterval(() => {}, 1000);`, "--timeout", "2");
+  const { run, output } = one(`solve(); spawn(process.execPath, ["-e", ${escapeForInlineJs(child)}]); setInterval(() => {}, 1000);`, "--timeout", "2");
   assert.ok(Date.now() - start < 30_000, output);
   assert.equal(run.status, "timeout");
   assert.equal(run.passed, false);
